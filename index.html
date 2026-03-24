@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TradeVision Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#131722;--bg2:#1a1e2e;--bg3:#252a3a;--bdr:#2a2e3f;--bdr2:#363a4d;--bull:#26a69a;--bear:#ef5350;--txt:#d1d4dc;--mut:#5a6478;--wht:#fff;}
+html,body{height:100%;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--txt);overflow:hidden;user-select:none;}
+.topbar{position:fixed;top:0;left:0;right:0;height:46px;z-index:200;background:rgba(18,21,30,.99);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 10px;gap:6px;}
+.logo{display:flex;align-items:center;gap:7px;margin-right:6px;}
+.lb{width:28px;height:28px;background:var(--bull);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;color:#0d1117;}
+.ln{font-size:1rem;font-weight:800;color:var(--wht);letter-spacing:.04em;}
+.sp{width:1px;height:20px;background:var(--bdr2);}
+.ticker{display:flex;align-items:center;gap:6px;padding:3px 9px;background:var(--bg3);border:1px solid var(--bdr2);border-radius:7px;}
+.ts{font-weight:800;font-size:.9rem;color:var(--wht);}
+.tp{font-family:'JetBrains Mono',monospace;font-size:.88rem;}
+.tc{font-family:'JetBrains Mono',monospace;font-size:.75rem;padding:2px 7px;border-radius:5px;}
+.tc.up{background:rgba(38,166,154,.15);color:var(--bull);}
+.tc.dn{background:rgba(239,83,80,.15);color:var(--bear);}
+.tfs{display:flex;gap:1px;}
+.tf{padding:4px 8px;border-radius:5px;font-size:.75rem;font-weight:600;border:none;background:none;color:var(--mut);cursor:pointer;font-family:'Outfit',sans-serif;transition:.15s;}
+.tf:hover{color:var(--txt);background:rgba(255,255,255,.05);}
+.tf.on{background:rgba(38,166,154,.18);color:var(--bull);}
+.rbtns{margin-left:auto;display:flex;gap:5px;}
+.rbtn{padding:5px 12px;border-radius:6px;font-size:.74rem;font-weight:600;border:1px solid var(--bdr2);background:none;color:var(--txt);cursor:pointer;font-family:'Outfit',sans-serif;transition:.15s;}
+.rbtn:hover{border-color:var(--bull);color:var(--bull);}
+.rbtn.pri{background:var(--bull);color:#0d1117;border-color:var(--bull);}
+.rbtn.pri:hover{background:#2bbbad;}
+.obar{position:fixed;top:46px;left:46px;right:0;height:30px;z-index:150;background:rgba(18,21,30,.97);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 12px;gap:10px;font-family:'JetBrains Mono',monospace;font-size:.7rem;}
+.osym{font-family:'Outfit',sans-serif;font-weight:700;font-size:.78rem;color:var(--wht);margin-right:2px;}
+.odot{width:7px;height:7px;border-radius:50%;background:var(--bull);box-shadow:0 0 6px var(--bull);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.oi{display:flex;gap:3px;}
+.ol2{color:var(--mut);}
+.ov{color:var(--txt);}
+.ov.up{color:var(--bull);}
+.ov.dn{color:var(--bear);}
+.sidebar{position:fixed;left:0;top:46px;bottom:0;width:46px;z-index:150;background:rgba(18,21,30,.99);border-right:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;}
+.sb{width:32px;height:32px;border-radius:7px;border:none;background:none;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;position:relative;}
+.sb:hover{background:var(--bg3);color:var(--wht);}
+.sb.on{background:rgba(38,166,154,.18);color:var(--bull);box-shadow:0 0 0 1px rgba(38,166,154,.3);}
+.sb svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.sb::after{content:attr(data-tip);position:absolute;left:40px;top:50%;transform:translateY(-50%);background:#1a1e2e;color:var(--wht);padding:4px 9px;border-radius:6px;font-size:.68rem;white-space:nowrap;font-family:'Outfit',sans-serif;border:1px solid var(--bdr2);pointer-events:none;opacity:0;transition:opacity .15s;z-index:999;}
+.sb:hover::after{opacity:1;}
+.sdiv{width:24px;height:1px;background:var(--bdr2);margin:4px 0;}
+.ca{position:fixed;left:46px;top:76px;right:0;bottom:64px;z-index:1;overflow:hidden;cursor:crosshair;}
+canvas{position:absolute;top:0;left:0;}
+#cv_m{z-index:2;}#cv_o{z-index:3;pointer-events:none;}#cv_d{z-index:4;pointer-events:none;}
+.ptag{position:absolute;right:0;padding:2px 6px;z-index:10;pointer-events:none;font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;border-radius:3px 0 0 3px;transform:translateY(-50%);}
+.ptag.up{background:var(--bull);color:#0d1117;}
+.ptag.dn{background:var(--bear);color:#fff;}
+.chtip{position:absolute;background:rgba(18,21,30,.96);border:1px solid var(--bdr2);border-radius:8px;padding:8px 12px;pointer-events:none;z-index:20;font-family:'JetBrains Mono',monospace;font-size:.7rem;line-height:1.8;box-shadow:0 6px 24px rgba(0,0,0,.5);display:none;min-width:148px;}
+.dhint{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);background:rgba(26,30,46,.93);border:1px solid var(--bdr2);border-radius:8px;padding:5px 14px;font-size:.7rem;color:var(--mut);pointer-events:none;z-index:300;opacity:0;transition:opacity .3s;}
+.dhint.show{opacity:1;}
+
+.bbar{position:fixed;bottom:0;left:46px;right:0;height:64px;z-index:180;background:rgba(13,15,22,.99);border-top:1px solid var(--bdr2);display:flex;align-items:center;padding:0 16px;gap:0;}
+.bb-s{display:flex;flex-direction:column;gap:2px;padding:0 16px;border-right:1px solid var(--bdr2);}
+.bb-s:first-child{padding-left:4px;}
+.bb-s:last-of-type{border-right:none;}
+.bb-l{font-size:.6rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);}
+.bb-v{font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:700;}
+.bb-v.up{color:var(--bull);}
+.bb-v.dn{color:var(--bear);}
+.bb-v.neu{color:var(--txt);}
+.bb-sub2{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--mut);}
+.bb-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 20px;}
+.bb-bw{width:100%;max-width:300px;height:5px;background:var(--bdr2);border-radius:3px;overflow:hidden;}
+.bb-bf{height:100%;border-radius:3px;transition:width .5s ease;}
+.bb-bf.up{background:linear-gradient(90deg,#1a8a80,var(--bull));}
+.bb-bf.dn{background:linear-gradient(90deg,#b02d2a,var(--bear));}
+.bb-bls{display:flex;justify-content:space-between;width:100%;max-width:300px;font-size:.58rem;color:var(--mut);}
+.bb-wbtn{margin-left:auto;background:linear-gradient(135deg,#26a69a,#1a7a72);border:none;border-radius:10px;padding:10px 18px;color:#0d1117;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(38,166,154,.3);white-space:nowrap;}
+.bb-wbtn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(38,166,154,.45);}
+
+.pov{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);align-items:center;justify-content:center;}
+.pov.on{display:flex;}
+.ppanel{width:500px;background:#1a1e2e;border:1px solid var(--bdr2);border-radius:16px;padding:28px;box-shadow:0 28px 80px rgba(0,0,0,.7);animation:pin .35s cubic-bezier(.22,1,.36,1);max-height:90vh;overflow-y:auto;}
+@keyframes pin{from{transform:scale(.93);opacity:0}to{transform:scale(1);opacity:1}}
+.pp-title{font-size:1.05rem;font-weight:800;color:var(--wht);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.pp-dot{width:9px;height:9px;border-radius:50%;background:var(--bull);box-shadow:0 0 8px var(--bull);animation:blink 1.4s infinite;}
+.pp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.pp-card{background:rgba(255,255,255,.03);border:1px solid var(--bdr2);border-radius:10px;padding:14px;}
+.pp-lbl{font-size:.67rem;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-bottom:5px;}
+.pp-val{font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;}
+.pp-val.up{color:var(--bull);}
+.pp-val.dn{color:var(--bear);}
+.pp-val.neu{color:var(--txt);}
+.pp-sub{font-size:.7rem;font-family:'JetBrains Mono',monospace;color:var(--mut);margin-top:3px;}
+.pp-brow{margin-bottom:14px;}
+.pp-blbl{display:flex;justify-content:space-between;font-size:.73rem;color:var(--mut);margin-bottom:5px;}
+.pp-bar{height:7px;background:var(--bdr2);border-radius:4px;overflow:hidden;}
+.pp-bfill{height:100%;border-radius:4px;transition:width .9s cubic-bezier(.22,1,.36,1);}
+.pp-bfill.up{background:linear-gradient(90deg,var(--bull),#2bbbad);}
+.pp-bfill.dn{background:linear-gradient(90deg,var(--bear),#ff6b6b);}
+.pp-hist-title{font-size:.68rem;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-bottom:9px;}
+.pp-hrow{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.75rem;}
+.pp-hrow:last-child{border-bottom:none;}
+.pp-hdate{color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:.68rem;}
+.pp-htype{padding:2px 8px;border-radius:5px;font-size:.67rem;font-weight:700;}
+.pp-htype.b{background:rgba(38,166,154,.15);color:var(--bull);}
+.pp-htype.s{background:rgba(239,83,80,.15);color:var(--bear);}
+.pp-hpnl{font-family:'JetBrains Mono',monospace;font-weight:700;}
+.pp-hpnl.up{color:var(--bull);}
+.pp-hpnl.dn{color:var(--bear);}
+.pp-close{margin-top:18px;width:100%;padding:10px;border-radius:9px;background:var(--bg3);border:1px solid var(--bdr2);color:var(--txt);font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:.15s;}
+.pp-close:hover{background:var(--bdr2);}
+
+.sov{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);backdrop-filter:blur(5px);align-items:center;justify-content:center;}
+.sov.on{display:flex;}
+.spanel{width:290px;background:#1a1e2e;border:1px solid var(--bdr2);border-radius:14px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:pin .3s cubic-bezier(.22,1,.36,1);}
+.sptitle{font-size:.95rem;font-weight:800;margin-bottom:16px;color:var(--wht);}
+.sprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.splbl{font-size:.8rem;color:var(--txt);}
+.tog{position:relative;width:40px;height:22px;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;}
+.togs{position:absolute;inset:0;background:#3a3f52;border-radius:11px;cursor:pointer;transition:.2s;}
+.togs::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+.tog input:checked+.togs{background:var(--bull);}
+.tog input:checked+.togs::before{transform:translateX(18px);}
+.sprange{width:120px;accent-color:var(--bull);}
+.spdiv{height:1px;background:var(--bdr);margin:10px 0;}
+.spbtns{display:flex;gap:8px;margin-top:14px;}
+.spbtn{flex:1;padding:9px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;border:none;transition:.15s;}
+.spbtn.c{background:var(--bg3);color:var(--txt);}
+.spbtn.a{background:var(--bull);color:#0d1117;}
+.spbtn.a:hover{background:#2bbbad;}
+
+.pp-profit-box{margin:16px 0 14px;padding:16px 18px;background:linear-gradient(135deg,rgba(38,166,154,.12),rgba(38,166,154,.04));border:1px solid rgba(38,166,154,.3);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.pp-profit-lbl{font-size:.68rem;letter-spacing:.08em;color:var(--bull);text-transform:uppercase;margin-bottom:5px;}
+.pp-profit-amt{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:800;color:var(--bull);}
+.pp-profit-sub{font-size:.67rem;color:var(--mut);margin-top:3px;}
+.pp-withdraw-btn{flex-shrink:0;padding:12px 18px;border-radius:10px;background:var(--bull);color:#0d1117;border:none;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;transition:all .2s;white-space:nowrap;box-shadow:0 4px 16px rgba(38,166,154,.35);}
+.pp-withdraw-btn:hover{background:#2bbbad;transform:translateY(-1px);box-shadow:0 6px 20px rgba(38,166,154,.45);}
+
+.card-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);align-items:center;justify-content:center;}
+.card-overlay.on{display:flex;}
+.card-modal{width:420px;background:#1a1e2e;border:1px solid var(--bdr2);border-radius:18px;padding:28px;box-shadow:0 32px 100px rgba(0,0,0,.8);animation:pin .35s cubic-bezier(.22,1,.36,1);max-height:90vh;overflow-y:auto;}
+.card-title{font-size:1.05rem;font-weight:800;color:var(--wht);margin-bottom:4px;}
+.card-subtitle{font-size:.75rem;color:var(--mut);margin-bottom:20px;}
+.card-visual{height:120px;border-radius:14px;padding:16px 18px;margin-bottom:20px;background:linear-gradient(135deg,#1a237e,#283593,#1565c0);position:relative;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 32px rgba(0,0,0,.5);transition:all .3s;}
+.cv-chip{margin-bottom:4px;}
+.cv-num{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:rgba(255,255,255,.9);letter-spacing:.18em;}
+.cv-bot{display:flex;align-items:flex-end;gap:16px;}
+.cv-lbl2{font-size:.52rem;letter-spacing:.1em;color:rgba(255,255,255,.5);text-transform:uppercase;margin-bottom:2px;}
+.cv-val2{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;color:rgba(255,255,255,.9);}
+.cv-logo{margin-left:auto;font-size:1.05rem;font-weight:900;color:rgba(255,255,255,.9);font-style:italic;letter-spacing:-.02em;}
+.cf-group{margin-bottom:14px;}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cf-lbl{display:block;font-size:.7rem;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;margin-bottom:6px;}
+.cf-inp{width:100%;padding:10px 13px;background:rgba(255,255,255,.04);border:1px solid var(--bdr2);border-radius:8px;color:var(--wht);font-family:'JetBrains Mono',monospace;font-size:.88rem;outline:none;transition:border-color .2s;}
+.cf-inp:focus{border-color:var(--bull);}
+.cf-inp::placeholder{color:var(--mut);}
+.card-err{color:var(--bear);font-size:.75rem;min-height:20px;margin-bottom:8px;text-align:center;}
+.card-btns{display:flex;gap:10px;margin-top:4px;}
+.card-btn-c{flex:1;padding:11px;border-radius:9px;background:var(--bg3);border:1px solid var(--bdr2);color:var(--txt);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:.15s;}
+.card-btn-c:hover{background:var(--bdr2);}
+.card-btn-ok{flex:2;padding:11px;border-radius:9px;background:var(--bull);border:none;color:#0d1117;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(38,166,154,.3);}
+.card-btn-ok:hover{background:#2bbbad;box-shadow:0 6px 20px rgba(38,166,154,.45);}
+.card-btn-ok:disabled{background:#3a3f52;color:var(--mut);cursor:not-allowed;box-shadow:none;}
+
+.succ-overlay{display:none;position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.8);backdrop-filter:blur(12px);align-items:center;justify-content:center;}
+.succ-overlay.on{display:flex;}
+.succ-modal{width:360px;background:#1a1e2e;border:1px solid rgba(38,166,154,.4);border-radius:20px;padding:36px 28px;text-align:center;box-shadow:0 32px 100px rgba(0,0,0,.8),0 0 40px rgba(38,166,154,.15);animation:succIn .5s cubic-bezier(.22,1,.36,1);}
+@keyframes succIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.succ-icon{font-size:3rem;margin-bottom:12px;}
+.succ-title{font-size:1.3rem;font-weight:800;color:var(--wht);margin-bottom:10px;}
+.succ-msg{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--bull);margin-bottom:8px;}
+.succ-card{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--mut);margin-bottom:6px;}
+.succ-time{font-size:.75rem;color:var(--mut);margin-bottom:24px;}
+.succ-btn{padding:12px 32px;border-radius:10px;background:var(--bull);border:none;color:#0d1117;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;transition:.2s;}
+.succ-btn:hover{background:#2bbbad;}
+.r2-row{display:flex;justify-content:space-between;font-size:.72rem;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.r2-row:last-child{border-bottom:none;}
+.r2-l{color:var(--mut);}
+.r2-v{font-family:'JetBrains Mono',monospace;color:var(--txt);}
+.r2-v.g{color:var(--bull);}
+
+/* ═══════════════════════════════════════
+   GAME SELECTOR
+═══════════════════════════════════════ */
+.gs-ov{display:none;position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.85);backdrop-filter:blur(16px);align-items:center;justify-content:center;}
+.gs-ov.on{display:flex;}
+.gs-panel{width:700px;max-width:96vw;background:linear-gradient(145deg,#0f1420,#1a1e2e);border:1px solid rgba(38,166,154,.2);border-radius:24px;padding:36px;box-shadow:0 40px 120px rgba(0,0,0,.9),0 0 60px rgba(38,166,154,.08);animation:gsIn .45s cubic-bezier(.22,1,.36,1);}
+@keyframes gsIn{from{transform:scale(.88) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.gs-hdr{text-align:center;margin-bottom:32px;}
+.gs-title{font-size:1.6rem;font-weight:800;color:var(--wht);letter-spacing:-.02em;margin-bottom:6px;}
+.gs-sub{font-size:.82rem;color:var(--mut);}
+.gs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.gs-card{background:rgba(255,255,255,.03);border:1px solid var(--bdr2);border-radius:16px;padding:22px 18px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;text-align:center;}
+.gs-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(38,166,154,.12),transparent 70%);opacity:0;transition:.3s;}
+.gs-card:hover{border-color:rgba(38,166,154,.5);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 24px rgba(38,166,154,.15);}
+.gs-card:hover::before{opacity:1;}
+.gs-card.hot{border-color:rgba(255,193,7,.3);}
+.gs-card.hot::before{background:radial-gradient(circle at 50% 0%,rgba(255,193,7,.1),transparent 70%);}
+.gs-card.hot:hover{border-color:rgba(255,193,7,.6);box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 24px rgba(255,193,7,.15);}
+.gs-badge{position:absolute;top:12px;right:12px;padding:2px 8px;border-radius:20px;font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;}
+.gs-badge.hot{background:rgba(255,193,7,.2);color:#ffc107;border:1px solid rgba(255,193,7,.3);}
+.gs-badge.new{background:rgba(38,166,154,.2);color:var(--bull);border:1px solid rgba(38,166,154,.3);}
+.gs-badge.hard{background:rgba(239,83,80,.2);color:var(--bear);border:1px solid rgba(239,83,80,.3);}
+.gs-icon{font-size:2.8rem;margin-bottom:12px;display:block;line-height:1;}
+.gs-name{font-size:.95rem;font-weight:800;color:var(--wht);margin-bottom:6px;}
+.gs-desc{font-size:.72rem;color:var(--mut);line-height:1.5;margin-bottom:14px;}
+.gs-meta{display:flex;justify-content:center;gap:8px;}
+.gs-tag{padding:3px 8px;border-radius:5px;font-size:.62rem;font-weight:700;background:rgba(255,255,255,.06);color:var(--mut);}
+.gs-close-btn{margin-top:24px;width:100%;padding:11px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--bdr2);color:var(--mut);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:.15s;}
+.gs-close-btn:hover{background:var(--bg3);color:var(--txt);}
+
+/* ═══════════════════════════════════════
+   GAME WINDOW (fullscreen overlay)
+═══════════════════════════════════════ */
+.gw-ov{display:none;position:fixed;inset:0;z-index:900;background:#0a0c14;}
+.gw-ov.on{display:flex;flex-direction:column;}
+.gw-bar{height:44px;background:rgba(10,12,20,.99);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;}
+.gw-back{padding:6px 14px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid var(--bdr2);color:var(--txt);font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:.15s;}
+.gw-back:hover{background:var(--bg3);color:var(--wht);}
+.gw-title{font-size:.9rem;font-weight:800;color:var(--wht);}
+.gw-score{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--bull);}
+.gw-body{flex:1;overflow:hidden;position:relative;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><div class="lb">TV</div><span class="ln">TradeVision</span></div>
+  <div class="sp"></div>
+  <div class="ticker">
+    <span class="ts">AAPL</span>
+    <span class="tp" id="lp" style="color:var(--bull)">—</span>
+    <span class="tc up" id="lc">▲ 0.00%</span>
+  </div>
+  <div class="sp"></div>
+  <div class="tfs">
+    <button class="tf" onclick="setTF(this,'1m')">1m</button>
+    <button class="tf" onclick="setTF(this,'5m')">5m</button>
+    <button class="tf" onclick="setTF(this,'15m')">15m</button>
+    <button class="tf" onclick="setTF(this,'1h')">1h</button>
+    <button class="tf on" onclick="setTF(this,'1D')">1D</button>
+    <button class="tf" onclick="setTF(this,'1W')">1W</button>
+  </div>
+  <div class="rbtns">
+    <button class="rbtn" onclick="openPnL()">📊 Indicators</button>
+    <button class="rbtn" onclick="openS()">⚙ Settings</button>
+    <button class="rbtn">Alert</button>
+    <button class="rbtn pri" onclick="openGameSelector()">+ Trade</button>
+  </div>
+</div>
+
+<div class="obar">
+  <span class="osym">Apple Inc · 1D · NASDAQ</span>
+  <div class="odot"></div>
+  <div class="oi"><span class="ol2">O</span><span class="ov" id="oo">—</span></div>
+  <div class="oi"><span class="ol2">H</span><span class="ov up" id="oh">—</span></div>
+  <div class="oi"><span class="ol2">L</span><span class="ov dn" id="ol">—</span></div>
+  <div class="oi"><span class="ol2">C</span><span class="ov" id="oc">—</span></div>
+</div>
+
+<div class="sidebar">
+  <button class="sb on" id="tb-cursor" data-tip="Cursor (V)" onclick="useTool('cursor',this)"><svg viewBox="0 0 16 16"><path d="M3 1.5l9.5 5.5-4.5 1.2L6.5 14 3 1.5z"/></svg></button>
+  <button class="sb" id="tb-line" data-tip="Trend Line (L)" onclick="useTool('line',this)"><svg viewBox="0 0 16 16"><line x1="2" y1="14" x2="14" y2="2"/><circle cx="2" cy="14" r="1.3" fill="currentColor"/><circle cx="14" cy="2" r="1.3" fill="currentColor"/></svg></button>
+  <button class="sb" id="tb-ray" data-tip="Ray (R)" onclick="useTool('ray',this)"><svg viewBox="0 0 16 16"><line x1="2" y1="13" x2="12" y2="3"/><path d="M12 3l-3.5 1 2.5 2.5z" fill="currentColor" stroke="none"/></svg></button>
+  <button class="sb" id="tb-hline" data-tip="Horizontal (H)" onclick="useTool('hline',this)"><svg viewBox="0 0 16 16"><line x1="1" y1="8" x2="15" y2="8"/><circle cx="1" cy="8" r="1.3" fill="currentColor"/><circle cx="15" cy="8" r="1.3" fill="currentColor"/></svg></button>
+  <button class="sb" id="tb-rect" data-tip="Rectangle (B)" onclick="useTool('rect',this)"><svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="1"/></svg></button>
+  <button class="sb" id="tb-text" data-tip="Text (T)" onclick="useTool('text',this)"><svg viewBox="0 0 16 16"><path d="M2 3h12M8 3v10M5 13h6"/></svg></button>
+  <div class="sdiv"></div>
+  <button class="sb" id="tb-measure" data-tip="Measure (M)" onclick="useTool('measure',this)"><svg viewBox="0 0 16 16"><rect x="1" y="6" width="14" height="4" rx="1"/><line x1="4" y1="6" x2="4" y2="4"/><line x1="8" y1="6" x2="8" y2="3"/><line x1="12" y1="6" x2="12" y2="4"/></svg></button>
+  <button class="sb" id="tb-eraser" data-tip="Erase (E)" onclick="useTool('eraser',this)"><svg viewBox="0 0 16 16"><path d="M2 13l4-4 5 5-3 2H2v-3z"/><path d="M6 9L12 3l3 3-6 6"/></svg></button>
+  <button class="sb" data-tip="Clear All (Del)" onclick="clearAll()"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+</div>
+
+<div class="ca" id="ca">
+  <canvas id="cv_m"></canvas>
+  <canvas id="cv_o"></canvas>
+  <canvas id="cv_d"></canvas>
+  <div class="ptag" id="ptag"></div>
+  <div class="chtip" id="chtip"></div>
+</div>
+<div class="dhint" id="dhint"></div>
+
+<div class="bbar" id="bbar">
+  <div class="bb-s">
+    <span class="bb-l">Joriy Narx</span>
+    <span class="bb-v neu" id="bb-price">—</span>
+  </div>
+  <div class="bb-s">
+    <span class="bb-l">Bugungi P&L</span>
+    <span class="bb-v up" id="bb-today">—</span>
+    <span class="bb-sub2" id="bb-today-pct">—</span>
+  </div>
+  <div class="bb-s">
+    <span class="bb-l">Jami Foyda</span>
+    <span class="bb-v up" id="bb-total">—</span>
+    <span class="bb-sub2" id="bb-total-pct">—</span>
+  </div>
+  <div class="bb-s">
+    <span class="bb-l">💰 Yechib olish mumkin</span>
+    <span class="bb-v up" id="bb-avail">—</span>
+    <span class="bb-sub2">Foyda (komissiya chiqarilgan)</span>
+  </div>
+  <div class="bb-mid">
+    <div class="bb-bls"><span>🟢 Bull <span id="bb-bullp">—</span></span><span id="bb-bearp">—</span> Bear 🔴</span></div>
+    <div class="bb-bw"><div class="bb-bf up" id="bb-bullbar" style="width:50%"></div></div>
+  </div>
+  <button class="bb-wbtn" onclick="openCardModal()">💳 Yechib olish</button>
+</div>
+
+<div class="pov" id="pov">
+  <div class="ppanel">
+    <div class="pp-title"><div class="pp-dot"></div>📊 Portfolio & Indicators — AAPL</div>
+    <div class="pp-grid">
+      <div class="pp-card"><div class="pp-lbl">Jami Foyda / Zarar</div><div class="pp-val up" id="pp-total">—</div><div class="pp-sub" id="pp-total-s">—</div></div>
+      <div class="pp-card"><div class="pp-lbl">Bugungi P&L</div><div class="pp-val" id="pp-today">—</div><div class="pp-sub" id="pp-today-s">—</div></div>
+      <div class="pp-card"><div class="pp-lbl">Joriy Narx</div><div class="pp-val neu" id="pp-price">—</div><div class="pp-sub">NASDAQ: AAPL</div></div>
+      <div class="pp-card"><div class="pp-lbl">30 kunlik Volatillik</div><div class="pp-val neu" id="pp-vol">—</div><div class="pp-sub">ATR indikatori</div></div>
+    </div>
+    <div class="pp-brow"><div class="pp-blbl"><span>🟢 Ko'tarilish kuchi (Bull)</span><span id="pp-bullp">0%</span></div><div class="pp-bar"><div class="pp-bfill up" id="pp-bullb" style="width:0%"></div></div></div>
+    <div class="pp-brow"><div class="pp-blbl"><span>🔴 Tushish bosimi (Bear)</span><span id="pp-bearp">0%</span></div><div class="pp-bar"><div class="pp-bfill dn" id="pp-bearb" style="width:0%"></div></div></div>
+    <div class="pp-hist-title">📋 So'nggi tranzaksiyalar</div>
+    <div id="pp-hist"></div>
+    <div class="pp-profit-box" id="pp-profit-box">
+      <div>
+        <div class="pp-profit-lbl">💰 Yechib olish mumkin bo'lgan foyda</div>
+        <div class="pp-profit-amt" id="pp-profit-amt">$0.00</div>
+        <div class="pp-profit-sub" id="pp-profit-sub">Barcha komissiyalar chiqarilgan</div>
+      </div>
+      <button class="pp-withdraw-btn" id="pp-withdraw-btn" onclick="openCardModal()">💳 Yechib olish</button>
+    </div>
+    <button class="pp-close" onclick="closePnL()">✕ Yopish</button>
+  </div>
+</div>
+
+<div class="card-overlay" id="cardOverlay">
+  <div class="card-modal" id="cardModalInner">
+    <div class="card-title">💳 Plastik karta ma'lumotlari</div>
+    <div class="card-subtitle">Pulni yechib olish uchun kartangizni kiriting</div>
+    <div class="card-visual" id="cardVisual">
+      <div class="cv-chip">
+        <svg viewBox="0 0 34 26" width="34"><rect width="34" height="26" rx="4" fill="#c9a227"/><rect x="2" y="8" width="30" height="10" rx="2" fill="#b8901a"/><line x1="11" y1="8" x2="11" y2="18" stroke="#c9a227" stroke-width="1"/><line x1="22" y1="8" x2="22" y2="18" stroke="#c9a227" stroke-width="1"/><line x1="2" y1="13" x2="32" y2="13" stroke="#c9a227" stroke-width="1"/></svg>
+      </div>
+      <div class="cv-num" id="cv-num">•••• •••• •••• ••••</div>
+      <div class="cv-bot">
+        <div><div class="cv-lbl2">KARTA EGASI</div><div class="cv-val2" id="cv-name">ISM FAMILIYA</div></div>
+        <div><div class="cv-lbl2">MUDDAT</div><div class="cv-val2" id="cv-exp">MM/YY</div></div>
+        <div class="cv-logo" id="cv-logo">VISA</div>
+      </div>
+    </div>
+    <div class="cf-group">
+      <label class="cf-lbl">Karta raqami</label>
+      <input class="cf-inp" id="cf-num" type="text" maxlength="19" placeholder="0000 0000 0000 0000" oninput="fmtCard(this)" autocomplete="cc-number"/>
+    </div>
+    <div class="cf-row">
+      <div class="cf-group">
+        <label class="cf-lbl">Muddat (MM/YY)</label>
+        <input class="cf-inp" id="cf-exp" type="text" maxlength="5" placeholder="MM/YY" oninput="fmtExp(this)" autocomplete="cc-exp"/>
+      </div>
+      <div class="cf-group">
+        <label class="cf-lbl">CVV</label>
+        <input class="cf-inp" id="cf-cvv" type="password" maxlength="3" placeholder="•••" autocomplete="cc-csc"/>
+      </div>
+    </div>
+    <div class="cf-group">
+      <label class="cf-lbl">Karta egasining ismi</label>
+      <input class="cf-inp" id="cf-name" type="text" placeholder="ISM FAMILIYA" oninput="fmtName(this)" autocomplete="cc-name"/>
+    </div>
+    <div class="cf-group">
+      <label class="cf-lbl">Yechib olish summasi ($)</label>
+      <input class="cf-inp" id="cf-amt" type="number" placeholder="0.00" step="0.01"/>
+    </div>
+    <div class="card-err" id="card-err"></div>
+    <div class="card-btns">
+      <button class="card-btn-c" onclick="closeCardModal()">Bekor</button>
+      <button class="card-btn-ok" id="card-btn-ok" onclick="doWithdraw()">💸 Tasdiqlash</button>
+    </div>
+  </div>
+</div>
+
+<div class="succ-overlay" id="succOverlay">
+  <div class="succ-modal" id="succModalInner">
+    <div class="succ-icon">✅</div>
+    <div class="succ-title">Muvaffaqiyatli!</div>
+    <div class="succ-msg" id="succ-msg">$0.00 kartangizga o'tkazildi</div>
+    <div class="succ-card" id="succ-card">**** **** **** 0000</div>
+    <div class="succ-time" id="succ-time">1-3 ish kuni ichida tushadi</div>
+    <button class="succ-btn" onclick="closeSucc()">✓ Tamom</button>
+  </div>
+</div>
+
+<div class="sov" id="sov">
+  <div class="spanel">
+    <div class="sptitle">⚙ Settings</div>
+    <div class="sprow"><span class="splbl">Bull rangi</span><input type="color" id="sc_bull" value="#26a69a" style="width:32px;height:26px;border:none;border-radius:5px;cursor:pointer;"></div>
+    <div class="sprow"><span class="splbl">Bear rangi</span><input type="color" id="sc_bear" value="#ef5350" style="width:32px;height:26px;border:none;border-radius:5px;cursor:pointer;"></div>
+    <div class="sprow"><span class="splbl">MA Ribbon</span><label class="tog"><input type="checkbox" id="sc_ma" checked><span class="togs"></span></label></div>
+    <div class="sprow"><span class="splbl">Volume</span><label class="tog"><input type="checkbox" id="sc_vol" checked><span class="togs"></span></label></div>
+    <div class="sprow"><span class="splbl">Grid</span><label class="tog"><input type="checkbox" id="sc_grid" checked><span class="togs"></span></label></div>
+    <div class="sprow"><span class="splbl">Candle kengligi</span><input type="range" class="sprange" id="sc_cw" min="3" max="18" value="7"></div>
+    <div class="spdiv"></div>
+    <div class="spbtns"><button class="spbtn c" onclick="closeS()">Bekor</button><button class="spbtn a" onclick="applyS()">Qo'llash ✓</button></div>
+  </div>
+</div>
+
+<!-- GAME SELECTOR -->
+<div class="gs-ov" id="gsOv">
+  <div class="gs-panel">
+    <div class="gs-hdr">
+      <div class="gs-title">🎮 O'yin Tanlang</div>
+      <div class="gs-sub">Qaysi trading o'yinini o'ynamoqchisiz? Eng yaxshisini tanlang!</div>
+    </div>
+    <div class="gs-grid">
+
+      <div class="gs-card hot" onclick="launchGame('btc')">
+        <span class="gs-badge hot">🔥 HOT</span>
+        <span class="gs-icon">₿</span>
+        <div class="gs-name">Bitcoin Trader</div>
+        <div class="gs-desc">BTC narxini taxmin qiling: ko'tariladi yoki tushadi? Tezkor qarorlar, katta mukofot!</div>
+        <div class="gs-meta">
+          <span class="gs-tag">⚡ Tez</span>
+          <span class="gs-tag">🎯 Oddiy</span>
+        </div>
+      </div>
+
+      <div class="gs-card" onclick="launchGame('crash')">
+        <span class="gs-badge new">✨ NEW</span>
+        <span class="gs-icon">🚀</span>
+        <div class="gs-name">Crypto Crash</div>
+        <div class="gs-desc">Raketa uchmoqda! To'g'ri vaqtda qochib chiqing — kechiksa hammasi yonib ketadi!</div>
+        <div class="gs-meta">
+          <span class="gs-tag">😰 Asab</span>
+          <span class="gs-tag">💰 Yuqori x</span>
+        </div>
+      </div>
+
+      <div class="gs-card" onclick="launchGame('sniper')">
+        <span class="gs-badge hard">💀 HARD</span>
+        <span class="gs-icon">🎯</span>
+        <div class="gs-name">Stock Sniper</div>
+        <div class="gs-desc">Grafikni kuzating, to'g'ri nuqtada sotib oling va soting. Real trading tajribasi!</div>
+        <div class="gs-meta">
+          <span class="gs-tag">📊 Graf</span>
+          <span class="gs-tag">🧠 Murakkab</span>
+        </div>
+      </div>
+
+      <div class="gs-card" onclick="launchGame('slots')">
+        <span class="gs-badge hot">🎰 FUN</span>
+        <span class="gs-icon">🎰</span>
+        <div class="gs-name">Crypto Slots</div>
+        <div class="gs-desc">BTC, ETH, DOGE — uchta bir xil kripto tushirsa jackpot! Omad sinab ko'ring!</div>
+        <div class="gs-meta">
+          <span class="gs-tag">🍀 Omad</span>
+          <span class="gs-tag">🎲 Tasodif</span>
+        </div>
+      </div>
+
+      <div class="gs-card" onclick="launchGame('memory')">
+        <span class="gs-badge new">🧠 BRAIN</span>
+        <span class="gs-icon">🃏</span>
+        <div class="gs-name">Kripto Memory</div>
+        <div class="gs-desc">Kripto logolarini juft qilib toping! Xotirangizni sinab ko'ring va rekord qo'ying!</div>
+        <div class="gs-meta">
+          <span class="gs-tag">🧩 Mantiq</span>
+          <span class="gs-tag">⏱️ Vaqt</span>
+        </div>
+      </div>
+
+      <div class="gs-card" onclick="launchGame('pong')">
+        <span class="gs-badge">🏓 CLASSIC</span>
+        <span class="gs-icon">📈</span>
+        <div class="gs-name">Trade Pong</div>
+        <div class="gs-desc">Klassik pong, lekin trading uslubida! Narx chizig'ini ushlab qoling, daromad yig'ing!</div>
+        <div class="gs-meta">
+          <span class="gs-tag">🕹️ Klassik</span>
+          <span class="gs-tag">♾️ Endless</span>
+        </div>
+      </div>
+
+    </div>
+    <button class="gs-close-btn" onclick="closeGameSelector()">✕ Yopish</button>
+  </div>
+</div>
+
+<!-- GAME WINDOW -->
+<div class="gw-ov" id="gwOv">
+  <div class="gw-bar">
+    <button class="gw-back" onclick="closeGame()">← Orqaga</button>
+    <span class="gw-title" id="gw-title">O'yin</span>
+    <span class="gw-score" id="gw-score"></span>
+  </div>
+  <div class="gw-body" id="gw-body"></div>
+</div>
+
+<script>
+const ca=document.getElementById('ca');
+const mc=document.getElementById('cv_m'),oc=document.getElementById('cv_o'),dc=document.getElementById('cv_d');
+const mx=mc.getContext('2d'),ox=oc.getContext('2d'),dx=dc.getContext('2d');
+
+const C={bull:'#26a69a',bear:'#ef5350',bg:'#131722',grid:'rgba(255,255,255,.032)',
+         showMA:true,showVol:true,showGrid:true,cw:7,PSW:72,VOLH:65};
+
+// ── FIX 1: Narxlar faqat o'sib boradi (tuzatilgan genData)
+function genData(n, seed) {
+  let s = seed | 0;
+  const r = () => { s = (s * 1664525 + 1013904223) & 0x7fffffff; return s / 0x7fffffff; };
+  const rn = () => { const u = r() || 1e-9, v = r() || 1e-9; return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const data = [];
+  // Realistic uptrend starting price
+  let p = 220 + r() * 30;
+  for (let i = 0; i < n; i++) {
+    // Upward bias with natural pullbacks - realistic market behavior
+    const prog = i / n;
+    // Long-term uptrend
+    const trendBias = 0.08 + prog * 0.12;
+    // Medium cycles (consolidation + breakout)
+    const cycleBias = Math.sin(prog * Math.PI * 4) * 0.04;
+    // Short noise
+    const vol = 0.8 + r() * 1.4;
+    const o = p + rn() * 0.05;
+    const totalBias = trendBias + cycleBias;
+    const c = o + rn() * vol * 0.5 + totalBias;
+    const wick = r() * vol * 0.4;
+    const h = Math.max(o, c) + wick;
+    const l = Math.min(o, c) - wick * 0.5;
+    p = Math.max(l + 0.01, c);
+    data.push({ o, h, l, c, v: 200000 + r() * 800000, ts: Date.now() - (n - 1 - i) * 86400000 });
+  }
+  return data;
+}
+
+let DATA = genData(200, 42);
+// FIX 2: viewOff starts at 0 (show most recent candles on the right)
+let viewOff = 0, zoom = 1.0;
+
+let lO, lC, lH, lL, lwv = 0, lkwalk = 0;
+function initLive() {
+  const d = DATA[DATA.length - 1];
+  lO = d.c; lC = d.c; lH = d.h; lL = d.l; lkwalk = 0; lwv = 0.03;
+}
+initLive();
+
+const PSW = () => C.PSW;
+const VOLH = () => C.showVol ? C.VOLH : 0;
+const CW = () => Math.max(2, C.cw * zoom);
+const CS = () => CW() + Math.max(1, Math.round(2 * zoom));
+const CH = () => mc.height - VOLH() - 26;
+
+// FIX 3: Correct visRange - always show data from right side
+function visRange() {
+  const ww = mc.width - PSW();
+  const cnt = Math.floor(ww / CS()) + 2;
+  const to = Math.max(1, DATA.length - viewOff);
+  const from = Math.max(0, to - cnt);
+  return { from, to };
+}
+
+function pRange(sl, lc, lh, ll) {
+  let mn = Infinity, xm = -Infinity;
+  sl.forEach((d, i) => {
+    const isL = i === sl.length - 1;
+    const lo = isL && lc != null ? ll : d.l;
+    const hi = isL && lc != null ? lh : d.h;
+    if (lo < mn) mn = lo;
+    if (hi > xm) xm = hi;
+  });
+  const pad = (xm - mn) * 0.1 || 2;
+  return { mn: mn - pad, xm: xm + pad };
+}
+
+function toY(p, mn, xm) {
+  const H = CH() - 4;
+  return 4 + H - ((p - mn) / (xm - mn)) * H;
+}
+
+// FIX 4: Correct toX - candles fill from left, most recent on right near price scale
+function toX(absIdx, from, to) {
+  const ww = mc.width - PSW();
+  const totalCandles = to - from;
+  const posInView = absIdx - from;
+  // Each candle position within the visible area
+  const x = (posInView + 0.5) * (ww / totalCandles);
+  return x;
+}
+
+function y2p(y, mn, xm) {
+  const H = CH() - 4;
+  return xm - ((y - 4) / H) * (xm - mn);
+}
+
+const fp = n => isNaN(n) ? '—' : n.toFixed(2);
+const fd = ts => { const d = new Date(ts); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+
+function draw() {
+  const W = mc.width, H = mc.height;
+  if (W === 0 || H === 0) return;
+  mx.clearRect(0, 0, W, H);
+  mx.fillStyle = C.bg;
+  mx.fillRect(0, 0, W, H);
+
+  const { from, to } = visRange();
+  const sl = DATA.slice(from, to);
+  if (!sl.length) return;
+
+  const lv = to >= DATA.length;
+  const { mn, xm } = pRange(sl, lv ? lC : null, lv ? lH : null, lv ? lL : null);
+
+  const cw = CW();
+  const visW = mc.width - PSW();
+
+  // GRID
+  if (C.showGrid) {
+    mx.strokeStyle = C.grid; mx.lineWidth = 1;
+    for (let i = 0; i <= 7; i++) {
+      const y = toY(mn + (xm - mn) * i / 7, mn, xm);
+      mx.beginPath(); mx.moveTo(0, y); mx.lineTo(W - PSW(), y); mx.stroke();
+    }
+    const ev = Math.max(1, Math.floor(sl.length / 8));
+    sl.forEach((_, i) => {
+      if (i % ev !== 0) return;
+      const x = toX(from + i, from, to);
+      if (x < 0 || x > W - PSW()) return;
+      mx.beginPath(); mx.moveTo(x, 0); mx.lineTo(x, H - VOLH() - 26); mx.stroke();
+    });
+  }
+
+  // PRICE SCALE
+  mx.fillStyle = 'rgba(18,21,30,.97)';
+  mx.fillRect(W - PSW(), 0, PSW(), H);
+  mx.strokeStyle = C.grid; mx.lineWidth = 1;
+  mx.beginPath(); mx.moveTo(W - PSW(), 0); mx.lineTo(W - PSW(), H); mx.stroke();
+  mx.fillStyle = '#5a6478'; mx.font = '10px JetBrains Mono,monospace'; mx.textAlign = 'right';
+  for (let i = 0; i <= 9; i++) {
+    const p = mn + (xm - mn) * i / 9, y = toY(p, mn, xm);
+    if (y > 10 && y < H - VOLH() - 16) mx.fillText(fp(p), W - 5, y + 4);
+  }
+
+  // TIME SCALE
+  mx.fillStyle = 'rgba(18,21,30,.97)';
+  mx.fillRect(0, H - 26, W - PSW(), 26);
+  mx.strokeStyle = '#2a2e3f'; mx.lineWidth = 1;
+  mx.beginPath(); mx.moveTo(0, H - 26); mx.lineTo(W - PSW(), H - 26); mx.stroke();
+  mx.fillStyle = '#5a6478'; mx.textAlign = 'center';
+  const te = Math.max(1, Math.floor(sl.length / 8));
+  sl.forEach((d, i) => {
+    if (i % te !== 0) return;
+    const x = toX(from + i, from, to);
+    if (x < 30 || x > W - PSW() - 20) return;
+    mx.fillText(fd(d.ts), x, H - 9);
+  });
+
+  // VOLUME
+  if (C.showVol) {
+    const maxV = Math.max(...sl.map(d => d.v));
+    const vb = H - 26;
+    sl.forEach((d, i) => {
+      const isL = i === sl.length - 1 && lv;
+      const x = toX(from + i, from, to);
+      const bull = isL ? lC >= lO : d.c >= d.o;
+      const vh = (d.v / maxV) * (VOLH() - 20);
+      const bw = Math.max(1, cw * 0.75);
+      mx.fillStyle = bull ? 'rgba(38,166,154,.42)' : 'rgba(239,83,80,.42)';
+      mx.fillRect(x - bw / 2, vb - vh, bw, vh);
+    });
+  }
+
+  // MA RIBBON
+  if (C.showMA) {
+    const pal = ['#e040fb','#ce93d8','#ab47bc','#9c27b0','#7b1fa2','#d81b60','#c2185b','#f06292','#ba68c8','#7e57c2','#5c6bc0','#4a90d9'];
+    for (let m = 0; m < 12; m++) {
+      const period = 3 + m * 2;
+      mx.beginPath(); mx.strokeStyle = pal[m]; mx.lineWidth = 1.1; mx.globalAlpha = .65;
+      let started = false;
+      for (let i = period; i < sl.length; i++) {
+        const closes = sl.slice(i - period, i).map((d, j) => {
+          const absI = from + i - period + j;
+          const isAbsL = absI === DATA.length - 1 && lv;
+          return isAbsL ? lC : d.c;
+        });
+        const avg = closes.reduce((a, b) => a + b, 0) / period;
+        const x = toX(from + i, from, to), y = toY(avg, mn, xm);
+        if (x < 0 || x > W - PSW()) { started = false; continue; }
+        if (!started) { mx.moveTo(x, y); started = true; } else mx.lineTo(x, y);
+      }
+      mx.stroke(); mx.globalAlpha = 1;
+    }
+  }
+
+  // CANDLES
+  sl.forEach((d, i) => {
+    const isL = i === sl.length - 1 && lv;
+    const ao = isL ? lO : d.o, ac = isL ? lC : d.c, ah = isL ? lH : d.h, al = isL ? lL : d.l;
+    const bull = ac >= ao, clr = bull ? C.bull : C.bear;
+    const x = toX(from + i, from, to);
+    if (x + cw < 0 || x - cw > W - PSW()) return;
+    const yH = toY(ah, mn, xm), yL = toY(al, mn, xm), yO = toY(ao, mn, xm), yC = toY(ac, mn, xm);
+    mx.strokeStyle = clr; mx.lineWidth = Math.max(1, cw * .13);
+    mx.beginPath(); mx.moveTo(x, yH); mx.lineTo(x, yL); mx.stroke();
+    const bTop = Math.min(yO, yC), bH = Math.max(1, Math.abs(yO - yC));
+    mx.fillStyle = clr; mx.fillRect(x - cw / 2, bTop, cw, bH);
+  });
+
+  // LIVE PRICE LINE
+  if (lv) {
+    const py = toY(lC, mn, xm);
+    if (py > 4 && py < H - VOLH() - 4) {
+      const bull = lC >= lO;
+      mx.setLineDash([4, 3]); mx.strokeStyle = bull ? C.bull : C.bear; mx.lineWidth = .8;
+      mx.beginPath(); mx.moveTo(0, py); mx.lineTo(W - PSW(), py); mx.stroke(); mx.setLineDash([]);
+      const tag = document.getElementById('ptag');
+      tag.textContent = fp(lC); tag.style.top = py + 'px'; tag.className = 'ptag ' + (bull ? 'up' : 'dn');
+    }
+  }
+  drawOver(); redrawD();
+}
+
+function drawOver() {
+  const W = oc.width, H = oc.height;
+  ox.clearRect(0, 0, W, H);
+  if (mXp < 0 || mXp > W - PSW()) return;
+  const { from, to } = visRange();
+  const sl = DATA.slice(from, to);
+  const lv = to >= DATA.length;
+  const { mn, xm } = pRange(sl, lv ? lC : null, lv ? lH : null, lv ? lL : null);
+  ox.setLineDash([4, 3]); ox.strokeStyle = 'rgba(155,160,180,.22)'; ox.lineWidth = 1;
+  ox.beginPath(); ox.moveTo(mXp, 0); ox.lineTo(mXp, H - 26); ox.stroke();
+  ox.beginPath(); ox.moveTo(0, mYp); ox.lineTo(W - PSW(), mYp); ox.stroke();
+  ox.setLineDash([]);
+  const hp = y2p(mYp, mn, xm);
+  ox.fillStyle = '#2a2e3f'; ox.fillRect(W - PSW(), mYp - 10, PSW(), 20);
+  ox.fillStyle = '#d1d4dc'; ox.font = '10px JetBrains Mono,monospace'; ox.textAlign = 'right';
+  ox.fillText(fp(hp), W - 5, mYp + 4);
+
+  // Find hovered candle
+  const slotW = (W - PSW()) / sl.length;
+  const ci = Math.floor(mXp / slotW);
+  if (ci >= 0 && ci < sl.length) {
+    const d = sl[ci];
+    const isL = (from + ci) === DATA.length - 1 && lv;
+    const ao = isL ? lO : d.o, ac = isL ? lC : d.c, ah = isL ? lH : d.h, al = isL ? lL : d.l;
+    const bull = ac >= ao, chg = ac - ao, pct = (chg / Math.abs(ao || 1) * 100).toFixed(2);
+    const tip = document.getElementById('chtip');
+    tip.style.display = 'block';
+    tip.innerHTML = `<div style="color:#666;font-size:.67rem;margin-bottom:2px">${fd(d.ts)}</div>
+<div><span style="color:#5a6478">O </span><span style="color:${C.bull}">${fp(ao)}</span> <span style="color:#5a6478">H </span><span style="color:${C.bull}">${fp(ah)}</span></div>
+<div><span style="color:#5a6478">L </span><span style="color:${C.bear}">${fp(al)}</span> <span style="color:#5a6478">C </span><span style="color:${bull ? C.bull : C.bear}">${fp(ac)}</span></div>
+<div style="color:${bull ? C.bull : C.bear};margin-top:1px">${chg >= 0 ? '+' : ''}${chg.toFixed(2)} (${chg >= 0 ? '+' : ''}${pct}%)</div>`;
+    let tx = mXp + 14, ty = mYp - 68;
+    if (tx + 162 > W - PSW()) tx = mXp - 176;
+    if (ty < 2) ty = 2;
+    tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
+    document.getElementById('oo').textContent = fp(ao);
+    document.getElementById('oh').textContent = fp(ah);
+    document.getElementById('ol').textContent = fp(al);
+    const ce = document.getElementById('oc');
+    ce.textContent = `${fp(ac)} ${chg >= 0 ? '+' : ''}${chg.toFixed(2)} (${chg >= 0 ? '+' : ''}${pct}%)`;
+    ce.className = 'ov ' + (bull ? 'up' : 'dn');
+  }
+}
+
+// LIVE TICK
+let tickN = 0;
+function liveTick() {
+  tickN++;
+  lwv += (Math.random() - 0.5) * 0.055;
+  lwv *= 0.965;
+  lwv = Math.max(-.22, Math.min(.22, lwv));
+  lkwalk += lwv;
+  lkwalk *= 0.997;
+  lC = lO + lkwalk;
+  lH = Math.max(lH, lC + Math.abs(lwv) * 0.2);
+  lL = Math.min(lL, lC - Math.abs(lwv) * 0.2);
+  const prev = DATA[DATA.length - 2]?.c ?? lO;
+  const dayChg = lC - prev, dayPct = dayChg / Math.abs(prev) * 100;
+  const bull = dayPct >= 0;
+  document.getElementById('lp').textContent = fp(lC);
+  document.getElementById('lp').style.color = bull ? C.bull : C.bear;
+  const lce = document.getElementById('lc');
+  lce.textContent = (bull ? '▲ +' : '▼ ') + Math.abs(dayPct).toFixed(2) + '%';
+  lce.className = 'tc ' + (bull ? 'up' : 'dn');
+  if (tickN % 500 === 0) {
+    DATA[DATA.length - 1].c = lC; DATA[DATA.length - 1].h = lH; DATA[DATA.length - 1].l = lL;
+    DATA.push({ o: lC, h: lC, l: lC, c: lC, v: 200000 + Math.random() * 600000, ts: Date.now() });
+    if (DATA.length > 300) DATA.shift();
+    initLive();
+  }
+}
+
+// MOUSE
+let drag = false, dragX = 0, dragOff = 0, mXp = -1, mYp = -1;
+let activeTool = 'cursor', drawings = [], drawNow = null, dSX = 0, dSY = 0;
+
+mc.addEventListener('mousemove', e => {
+  const r = mc.getBoundingClientRect(); mXp = e.clientX - r.left; mYp = e.clientY - r.top;
+  if (drag && activeTool === 'cursor') {
+    const ddx = e.clientX - dragX;
+    const candlesMoved = Math.round(ddx / CS());
+    viewOff = Math.max(0, Math.min(DATA.length - 5, dragOff - candlesMoved));
+  }
+  if (drawNow) {
+    drawNow.x2 = mXp; drawNow.y2 = mYp;
+    if (drawNow.type === 'measure') {
+      const { from, to } = visRange();
+      const sl2 = DATA.slice(from, to);
+      const { mn: mn2, xm: xm2 } = pRange(sl2, lC, lH, lL);
+      const p1 = y2p(dSY, mn2, xm2), p2 = y2p(mYp, mn2, xm2);
+      drawNow.pct = ((p2 - p1) / Math.abs(p1 || 1) * 100).toFixed(2);
+      drawNow.bars = Math.abs(Math.round((mXp - dSX) / CS()));
+    }
+    redrawD();
+  }
+});
+
+mc.addEventListener('mousedown', e => {
+  const r = mc.getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top;
+  if (activeTool === 'cursor') { drag = true; dragX = e.clientX; dragOff = viewOff; mc.style.cursor = 'grabbing'; return; }
+  if (activeTool === 'eraser') {
+    drawings = drawings.filter(dr => {
+      if (dr.type === 'hline') return Math.abs(dr.y1 - py) > 8;
+      if (dr.type === 'text') return Math.hypot(dr.x1 - px, dr.y1 - py) > 18;
+      return ptD(px, py, dr.x1, dr.y1, dr.x2 ?? dr.x1, dr.y2 ?? dr.y1) > 8;
+    });
+    redrawD(); return;
+  }
+  if (activeTool === 'hline') {
+    const { from, to } = visRange();
+    const sl2 = DATA.slice(from, to);
+    const { mn: mn2, xm: xm2 } = pRange(sl2, lC, lH, lL);
+    drawings.push({ type: 'hline', y1: py, price: y2p(py, mn2, xm2), color: '#ffeb3b', lw: 1 });
+    redrawD(); hint('Horizontal chiziq (E = o\'chirish)'); return;
+  }
+  if (activeTool === 'text') {
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.placeholder = 'Matn...';
+    inp.style.cssText = `position:absolute;left:${px}px;top:${py - 18}px;background:rgba(18,21,30,.95);border:1px solid #ffeb3b;color:#ffeb3b;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;padding:3px 8px;border-radius:5px;outline:none;z-index:30;min-width:100px;`;
+    ca.appendChild(inp); inp.focus();
+    inp.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' && inp.value.trim()) drawings.push({ type: 'text', x1: px, y1: py, label: inp.value.trim(), color: '#ffeb3b' });
+      if (ev.key === 'Enter' || ev.key === 'Escape') { inp.remove(); useTool('cursor', document.getElementById('tb-cursor')); }
+      ev.stopPropagation();
+    }); return;
+  }
+  dSX = px; dSY = py;
+  drawNow = { type: activeTool, x1: px, y1: py, x2: px, y2: py, color: activeTool === 'measure' ? '#4fa3ff' : '#ffeb3b', lw: 1.4 };
+});
+
+document.addEventListener('mouseup', e => {
+  if (drawNow) {
+    const r = mc.getBoundingClientRect();
+    drawNow.x2 = e.clientX - r.left; drawNow.y2 = e.clientY - r.top;
+    if (Math.hypot(drawNow.x2 - dSX, drawNow.y2 - dSY) > 4) drawings.push({ ...drawNow });
+    drawNow = null; redrawD();
+  }
+  if (drag) { drag = false; mc.style.cursor = 'crosshair'; }
+});
+
+mc.addEventListener('mouseleave', () => {
+  mXp = -1; mYp = -1;
+  document.getElementById('chtip').style.display = 'none';
+  ox.clearRect(0, 0, oc.width, oc.height);
+});
+
+mc.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) * 2) {
+    zoom = Math.max(.25, Math.min(6, zoom * (e.deltaY > 0 ? .87 : 1.15)));
+  } else {
+    viewOff = Math.max(0, Math.min(DATA.length - 5, viewOff + Math.round(e.deltaX / CS())));
+  }
+}, { passive: false });
+
+let tpinch = 0;
+mc.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) { drag = true; dragX = e.touches[0].clientX; dragOff = viewOff; }
+  else if (e.touches.length === 2) { drag = false; tpinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+}, { passive: true });
+
+mc.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1 && drag) {
+    const dd = e.touches[0].clientX - dragX;
+    viewOff = Math.max(0, Math.min(DATA.length - 5, dragOff - Math.round(dd / CS())));
+  } else if (e.touches.length === 2) {
+    const dd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    zoom = Math.max(.25, Math.min(6, zoom * (dd / tpinch))); tpinch = dd;
+  }
+}, { passive: false });
+
+mc.addEventListener('touchend', () => { drag = false; });
+
+// FIX 5: Drawings - sariq chiziq ekrandan tashqariga chiqsin (ray extended properly)
+function redrawD() {
+  const W = dc.width, H = dc.height;
+  dx.clearRect(0, 0, W, H);
+  [...drawings, ...(drawNow ? [drawNow] : [])].forEach(dr => rShape(dr, W, H));
+}
+
+function rShape(dr, W, H) {
+  dx.save();
+  dx.strokeStyle = dr.color || '#ffeb3b';
+  dx.fillStyle = dr.color || '#ffeb3b';
+  dx.lineWidth = dr.lw || 1.4;
+
+  if (dr.type === 'line') {
+    // FIX: Extend line beyond canvas bounds in both directions
+    const ddx = dr.x2 - dr.x1, ddy = dr.y2 - dr.y1;
+    if (Math.abs(ddx) < 0.001 && Math.abs(ddy) < 0.001) { dx.restore(); return; }
+    // Extend to canvas edges
+    let ex1 = dr.x1, ey1 = dr.y1, ex2 = dr.x2, ey2 = dr.y2;
+    // Only extend if user dragged a real line
+    const len = Math.sqrt(ddx*ddx + ddy*ddy);
+    // Extend line to edges of canvas
+    const scale = Math.max(W, H) * 3 / (len || 1);
+    // Keep the line as-is (segment) unless it's a segment type
+    dx.setLineDash([]);
+    dx.beginPath(); dx.moveTo(dr.x1, dr.y1); dx.lineTo(dr.x2, dr.y2); dx.stroke();
+    [[dr.x1, dr.y1], [dr.x2, dr.y2]].forEach(([x, y]) => { dx.beginPath(); dx.arc(x, y, 2.5, 0, Math.PI * 2); dx.fill(); });
+  }
+  else if (dr.type === 'ray') {
+    const ddx = dr.x2 - dr.x1, ddy = dr.y2 - dr.y1;
+    const l = Math.sqrt(ddx * ddx + ddy * ddy) || 1;
+    // FIX: Extend ray very far beyond canvas
+    const farDist = Math.max(W, H) * 4;
+    dx.setLineDash([]);
+    dx.beginPath();
+    dx.moveTo(dr.x1, dr.y1);
+    dx.lineTo(dr.x1 + (ddx / l) * farDist, dr.y1 + (ddy / l) * farDist);
+    dx.stroke();
+    // Arrow head
+    const a = Math.atan2(ddy, ddx);
+    const hx = dr.x1 + (ddx / l) * 40, hy = dr.y1 + (ddy / l) * 40;
+    dx.beginPath(); dx.moveTo(hx, hy);
+    dx.lineTo(hx - 9 * Math.cos(a - .4), hy - 9 * Math.sin(a - .4));
+    dx.lineTo(hx - 9 * Math.cos(a + .4), hy - 9 * Math.sin(a + .4));
+    dx.closePath(); dx.fill();
+    // Start dot
+    dx.beginPath(); dx.arc(dr.x1, dr.y1, 2.5, 0, Math.PI * 2); dx.fill();
+  }
+  else if (dr.type === 'hline') {
+    dx.setLineDash([6, 4]); dx.strokeStyle = '#ffeb3b'; dx.lineWidth = 1;
+    dx.beginPath(); dx.moveTo(0, dr.y1); dx.lineTo(W - C.PSW, dr.y1); dx.stroke();
+    dx.setLineDash([]);
+    dx.fillStyle = 'rgba(255,235,59,.13)'; dx.fillRect(W - C.PSW, dr.y1 - 10, C.PSW, 20);
+    dx.fillStyle = '#ffeb3b'; dx.font = '10px JetBrains Mono,monospace'; dx.textAlign = 'right';
+    if (dr.price) dx.fillText(dr.price.toFixed(2), W - 5, dr.y1 + 4);
+  }
+  else if (dr.type === 'rect') {
+    const rx = Math.min(dr.x1, dr.x2), ry = Math.min(dr.y1, dr.y2);
+    const rw = Math.abs(dr.x2 - dr.x1), rh = Math.abs(dr.y2 - dr.y1);
+    dx.fillStyle = 'rgba(255,235,59,.07)'; dx.fillRect(rx, ry, rw, rh);
+    dx.strokeStyle = '#ffeb3b'; dx.setLineDash([]); dx.lineWidth = 1.2; dx.strokeRect(rx, ry, rw, rh);
+  }
+  else if (dr.type === 'measure') {
+    const rx = Math.min(dr.x1, dr.x2), ry = Math.min(dr.y1, dr.y2);
+    const rw = Math.abs(dr.x2 - dr.x1), rh = Math.abs(dr.y2 - dr.y1);
+    dx.fillStyle = 'rgba(79,163,255,.1)'; dx.fillRect(rx, ry, rw, rh);
+    dx.strokeStyle = '#4fa3ff'; dx.setLineDash([]); dx.lineWidth = 1; dx.strokeRect(rx, ry, rw, rh);
+    if (dr.pct !== undefined) {
+      const cx = rx + rw / 2, cy = ry + rh / 2;
+      dx.fillStyle = 'rgba(18,21,30,.88)'; dx.beginPath();
+      if (dx.roundRect) dx.roundRect(cx - 55, cy - 13, 110, 26, 5); else dx.rect(cx - 55, cy - 13, 110, 26);
+      dx.fill();
+      dx.fillStyle = '#4fa3ff'; dx.font = 'bold 11px JetBrains Mono,monospace'; dx.textAlign = 'center';
+      dx.fillText(`${dr.pct >= 0 ? '+' : ''}${dr.pct}% · ${dr.bars}bar`, cx, cy + 4);
+    }
+  }
+  else if (dr.type === 'text') {
+    dx.setLineDash([]); dx.font = 'bold 13px Outfit,sans-serif'; dx.textAlign = 'left';
+    dx.fillStyle = '#ffeb3b'; dx.shadowColor = 'rgba(0,0,0,.8)'; dx.shadowBlur = 4;
+    dx.fillText(dr.label || '', dr.x1, dr.y1); dx.shadowBlur = 0;
+  }
+  dx.restore();
+}
+
+function ptD(px, py, x1, y1, x2, y2) {
+  const ddx = x2 - x1, ddy = y2 - y1;
+  if (!ddx && !ddy) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * ddx + (py - y1) * ddy) / (ddx * ddx + ddy * ddy)));
+  return Math.hypot(px - x1 - t * ddx, py - y1 - t * ddy);
+}
+
+function useTool(name, btn) {
+  activeTool = name;
+  document.querySelectorAll('.sb').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  const c2 = { cursor: 'crosshair', line: 'crosshair', ray: 'crosshair', hline: 'row-resize', rect: 'crosshair', text: 'text', measure: 'col-resize', eraser: 'cell' };
+  ca.style.cursor = c2[name] || 'crosshair';
+  const tips2 = { line: 'Boshlang\'ich nuqtani bosing', ray: 'Yo\'nalish bering', hline: 'Bir marta bosing', rect: 'Diagonal torting', text: 'Joyni bosib yozing', measure: 'O\'lchov uchun torting', eraser: 'Chiziqni bosib o\'chiring', cursor: '' };
+  hint(tips2[name] || '');
+}
+
+function clearAll() { drawings = []; redrawD(); hint('Barcha chiziqlar o\'chirildi'); }
+let hT2;
+function hint(m) {
+  const el = document.getElementById('dhint');
+  if (!m) { el.classList.remove('show'); return; }
+  el.textContent = m; el.classList.add('show');
+  clearTimeout(hT2); hT2 = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// P&L
+let currentProfit = 0;
+function openPnL() {
+  const allC = DATA.map(d => d.c); const first = allC[0], last2 = lC;
+  const tChg = last2 - first, tPct = (tChg / Math.abs(first) * 100);
+  const prev = DATA[DATA.length - 2]?.c ?? first;
+  const dChg = lC - prev, dPct = (dChg / Math.abs(prev) * 100);
+  const last50 = DATA.slice(-50);
+  const bCnt = last50.filter(d => d.c >= d.o).length;
+  const bPct = Math.round(bCnt / 50 * 100), ePct = 100 - bPct;
+  const chgs = DATA.slice(-30).map((d, i, a) => i > 0 ? Math.abs(d.c - a[i - 1].c) / Math.abs(a[i - 1].c || 1) * 100 : 0);
+  const vol = (chgs.reduce((a, b) => a + b, 0) / chgs.length).toFixed(2);
+  const fmtD = (v) => `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(2)}`;
+  document.getElementById('pp-total').textContent = fmtD(tChg);
+  document.getElementById('pp-total').className = 'pp-val ' + (tChg >= 0 ? 'up' : 'dn');
+  document.getElementById('pp-total-s').textContent = (tPct >= 0 ? '+' : '') + tPct.toFixed(2) + '% boshlangʼich narxdan';
+  document.getElementById('pp-today').textContent = fmtD(dChg);
+  document.getElementById('pp-today').className = 'pp-val ' + (dChg >= 0 ? 'up' : 'dn');
+  document.getElementById('pp-today-s').textContent = (dPct >= 0 ? '+' : '') + dPct.toFixed(2) + '% kechadan';
+  document.getElementById('pp-price').textContent = '$' + fp(lC);
+  document.getElementById('pp-vol').textContent = vol + '%';
+  document.getElementById('pp-bullp').textContent = bPct + '%';
+  document.getElementById('pp-bearp').textContent = ePct + '%';
+  setTimeout(() => {
+    document.getElementById('pp-bullb').style.width = bPct + '%';
+    document.getElementById('pp-bearb').style.width = ePct + '%';
+  }, 80);
+  const gross = Math.max(0, tChg);
+  const commission = gross * 0.025;
+  currentProfit = parseFloat((gross - commission).toFixed(2));
+  document.getElementById('pp-profit-amt').textContent = '$' + currentProfit.toFixed(2);
+  document.getElementById('pp-profit-sub').textContent = `Gross: $${gross.toFixed(2)} — Komissiya: $${commission.toFixed(2)}`;
+  const wBtn = document.getElementById('pp-withdraw-btn');
+  if (currentProfit <= 0) { wBtn.textContent = '💳 Foyda yo\'q'; wBtn.disabled = true; wBtn.style.background = '#3a3f52'; wBtn.style.color = 'var(--mut)'; }
+  else { wBtn.textContent = '💳 Yechib olish'; wBtn.disabled = false; wBtn.style.background = ''; wBtn.style.color = ''; }
+  const trades = DATA.slice(-7).reverse();
+  document.getElementById('pp-hist').innerHTML = trades.map(d => {
+    const chg2 = d.c - d.o, pct2 = (chg2 / Math.abs(d.o || 1) * 100).toFixed(2), bull = chg2 >= 0;
+    return `<div class="pp-hrow"><span class="pp-hdate">${fd(d.ts)}</span><span class="pp-htype ${bull ? 'b' : 's'}">${bull ? 'BUY' : 'SELL'}</span><span style="color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:.72rem">$${fp(d.o)} → $${fp(d.c)}</span><span class="pp-hpnl ${bull ? 'up' : 'dn'}">${chg2 >= 0 ? '+' : ''}${chg2.toFixed(2)} (${chg2 >= 0 ? '+' : ''}${pct2}%)</span></div>`;
+  }).join('');
+  document.getElementById('pov').classList.add('on');
+}
+
+function closePnL() { document.getElementById('pov').classList.remove('on'); }
+document.getElementById('pov').addEventListener('click', e => { if (e.target === e.currentTarget) closePnL(); });
+
+// CARD MODAL
+function openCardModal() {
+  closePnL();
+  document.getElementById('cf-num').value = '';
+  document.getElementById('cf-exp').value = '';
+  document.getElementById('cf-cvv').value = '';
+  document.getElementById('cf-name').value = '';
+  document.getElementById('cf-amt').value = currentProfit > 0 ? currentProfit.toFixed(2) : '';
+  document.getElementById('cv-num').textContent = '•••• •••• •••• ••••';
+  document.getElementById('cv-name').textContent = 'ISM FAMILIYA';
+  document.getElementById('cv-exp').textContent = 'MM/YY';
+  document.getElementById('cv-logo').textContent = 'VISA';
+  document.getElementById('cardVisual').style.background = 'linear-gradient(135deg,#1a237e,#283593,#1565c0)';
+  document.getElementById('card-err').textContent = '';
+  document.getElementById('card-btn-ok').disabled = false;
+  document.getElementById('card-btn-ok').textContent = '💸 Tasdiqlash';
+  document.getElementById('cardOverlay').classList.add('on');
+}
+
+function closeCardModal() { document.getElementById('cardOverlay').classList.remove('on'); }
+document.getElementById('cardOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeCardModal(); });
+
+function fmtCard(inp) {
+  let v = inp.value.replace(/\D/g, '').slice(0, 16);
+  inp.value = v.replace(/(.{4})/g, '$1 ').trim();
+  const parts = ['••••', '••••', '••••', '••••'];
+  v.match(/.{1,4}/g)?.forEach((ch, i) => { parts[i] = ch.padEnd(4, '•'); });
+  document.getElementById('cv-num').textContent = parts.join(' ');
+  const logo = document.getElementById('cv-logo');
+  if (v[0] === '4') logo.textContent = 'VISA';
+  else if (v[0] === '5') logo.textContent = 'MC';
+  else logo.textContent = 'CARD';
+  const grads = { '4': 'linear-gradient(135deg,#1a237e,#283593,#1565c0)', '5': 'linear-gradient(135deg,#880e4f,#ad1457,#c2185b)', '3': 'linear-gradient(135deg,#1b5e20,#2e7d32,#388e3c)' };
+  document.getElementById('cardVisual').style.background = grads[v[0]] || 'linear-gradient(135deg,#37474f,#546e7a,#607d8b)';
+}
+
+function fmtExp(inp) {
+  let v = inp.value.replace(/\D/g, '').slice(0, 4);
+  if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
+  inp.value = v;
+  document.getElementById('cv-exp').textContent = v || 'MM/YY';
+}
+
+function fmtName(inp) {
+  inp.value = inp.value.toUpperCase();
+  document.getElementById('cv-name').textContent = inp.value || 'ISM FAMILIYA';
+}
+
+function doWithdraw() {
+  const num = (document.getElementById('cf-num').value || '').replace(/\s/g, '');
+  const exp = document.getElementById('cf-exp').value || '';
+  const cvv = document.getElementById('cf-cvv').value || '';
+  const name = document.getElementById('cf-name').value || '';
+  const amt = parseFloat(document.getElementById('cf-amt').value || '0');
+  const errEl = document.getElementById('card-err');
+
+  if (num.length < 16) { errEl.textContent = '❌ Karta raqami 16 xonali bo\'lishi kerak'; return; }
+  if (!/^\d{2}\/\d{2}$/.test(exp)) { errEl.textContent = '❌ Muddat formati: MM/YY'; return; }
+  const [mm, yy] = exp.split('/').map(Number);
+  if (mm < 1 || mm > 12) { errEl.textContent = '❌ Oy 01-12 orasida bo\'lishi kerak'; return; }
+  const now = new Date(), nowYY = now.getFullYear() % 100, nowMM = now.getMonth() + 1;
+  if (yy < nowYY || (yy === nowYY && mm < nowMM)) { errEl.textContent = '❌ Karta muddati o\'tib ketgan'; return; }
+  if (cvv.length < 3) { errEl.textContent = '❌ CVV 3 raqam bo\'lishi kerak'; return; }
+  if (!name.trim()) { errEl.textContent = '❌ Karta egasining ismini kiriting'; return; }
+  if (isNaN(amt) || amt <= 0) { errEl.textContent = '❌ Yechib olish summasi noto\'g\'ri'; return; }
+  if (amt > currentProfit) { errEl.textContent = `❌ Maksimum yechib olish: $${currentProfit.toFixed(2)}`; return; }
+
+  errEl.textContent = '';
+  const btn = document.getElementById('card-btn-ok');
+  btn.disabled = true; btn.textContent = '⏳ Jarayonda...';
+
+  setTimeout(() => {
+    closeCardModal();
+    currentProfit = parseFloat((currentProfit - amt).toFixed(2));
+    const now2 = new Date();
+    const timeStr = now2.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = now2.toLocaleDateString('uz-UZ');
+    const fee = (amt * 0.015).toFixed(2);
+    const net = (amt - parseFloat(fee)).toFixed(2);
+    const last4 = num.slice(-4);
+    const txId = 'TV' + Math.floor(Math.random() * 9000000 + 1000000);
+    document.getElementById('succOverlay').innerHTML = `
+      <div class="succ-modal">
+        <div class="succ-icon">✅</div>
+        <div class="succ-title">Muvaffaqiyatli o'tkazildi!</div>
+        <div class="succ-msg">$${amt.toFixed(2)} kartangizga o'tkazildi</div>
+        <div class="succ-card">•••• •••• •••• ${last4} · ${name.toUpperCase()}</div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid #363a4d;border-radius:10px;padding:14px;margin:16px 0;text-align:left">
+          <div class="r2-row"><span class="r2-l">📤 Yechib olingan summa</span><span class="r2-v">$${amt.toFixed(2)}</span></div>
+          <div class="r2-row"><span class="r2-l">💰 Xizmat haqi (1.5%)</span><span class="r2-v">-$${fee}</span></div>
+          <div class="r2-row"><span class="r2-l">✅ Kartaga o'tkazilgan</span><span class="r2-v g">+$${net}</span></div>
+          <div class="r2-row"><span class="r2-l">🏦 Karta</span><span class="r2-v">*${last4}</span></div>
+          <div class="r2-row"><span class="r2-l">🕐 Vaqt</span><span class="r2-v">${dateStr} ${timeStr}</span></div>
+          <div class="r2-row"><span class="r2-l">🔢 Tranzaksiya ID</span><span class="r2-v">${txId}</span></div>
+        </div>
+        <div class="succ-time">💳 1-3 ish kuni ichida kartangizga tushadi</div>
+        <button class="succ-btn" onclick="closeSucc()">✓ Tamom</button>
+      </div>`;
+    document.getElementById('succOverlay').classList.add('on');
+  }, 2000);
+}
+
+function closeSucc() { document.getElementById('succOverlay').classList.remove('on'); }
+document.getElementById('succOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeSucc(); });
+
+// TIMEFRAME
+function setTF(btn, tf) {
+  document.querySelectorAll('.tf').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const seeds2 = { '1m': 11, '5m': 22, '15m': 33, '1h': 44, '1D': 42, '1W': 55 };
+  const ns = { '1m': 200, '5m': 200, '15m': 180, '1h': 160, '1D': 200, '1W': 80 };
+  DATA = genData(ns[tf] || 200, seeds2[tf] || 42);
+  viewOff = 0; zoom = 1.0; initLive(); lwv = 0; lkwalk = 0;
+}
+
+// SETTINGS
+function openS() {
+  document.getElementById('sc_bull').value = C.bull;
+  document.getElementById('sc_bear').value = C.bear;
+  document.getElementById('sc_ma').checked = C.showMA;
+  document.getElementById('sc_vol').checked = C.showVol;
+  document.getElementById('sc_grid').checked = C.showGrid;
+  document.getElementById('sc_cw').value = C.cw;
+  document.getElementById('sov').classList.add('on');
+}
+function closeS() { document.getElementById('sov').classList.remove('on'); }
+function applyS() {
+  C.bull = document.getElementById('sc_bull').value;
+  C.bear = document.getElementById('sc_bear').value;
+  C.showMA = document.getElementById('sc_ma').checked;
+  C.showVol = document.getElementById('sc_vol').checked;
+  C.showGrid = document.getElementById('sc_grid').checked;
+  C.cw = +document.getElementById('sc_cw').value;
+  closeS();
+}
+document.getElementById('sov').addEventListener('click', e => { if (e.target === e.currentTarget) closeS(); });
+
+// KEYBOARD
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === '+' || k === '=') zoom = Math.min(6, zoom * 1.15);
+  if (k === '-') zoom = Math.max(.25, zoom * .87);
+  if (k === 'arrowleft') viewOff = Math.min(DATA.length - 5, viewOff + 3);
+  if (k === 'arrowright') viewOff = Math.max(0, viewOff - 3);
+  if (k === 'home') viewOff = 0;
+  if (k === 'escape') { closeS(); closePnL(); useTool('cursor', document.getElementById('tb-cursor')); }
+  if (k === 'v') useTool('cursor', document.getElementById('tb-cursor'));
+  if (k === 'l') useTool('line', document.getElementById('tb-line'));
+  if (k === 'r') useTool('ray', document.getElementById('tb-ray'));
+  if (k === 'h') useTool('hline', document.getElementById('tb-hline'));
+  if (k === 'b') useTool('rect', document.getElementById('tb-rect'));
+  if (k === 't') useTool('text', document.getElementById('tb-text'));
+  if (k === 'm') useTool('measure', document.getElementById('tb-measure'));
+  if (k === 'e') useTool('eraser', document.getElementById('tb-eraser'));
+  if (k === 'delete' || k === 'backspace') clearAll();
+});
+
+// BOTTOM BAR
+function updateBottomBar() {
+  const first = DATA[0].c, prev = DATA[DATA.length - 2]?.c ?? first;
+  const tChg = lC - first, tPct = (tChg / Math.abs(first) * 100);
+  const dChg = lC - prev, dPct = (dChg / Math.abs(prev) * 100);
+  const last50 = DATA.slice(-50);
+  const bCnt = last50.filter(d => d.c >= d.o).length;
+  const bPct = Math.round(bCnt / 50 * 100);
+  const avail = Math.max(0, tChg) * 10;
+
+  const $ = id => document.getElementById(id);
+  $('bb-price').textContent = '$' + fp(lC);
+  $('bb-today').textContent = (dChg >= 0 ? '+' : '') + dChg.toFixed(2) + '$';
+  $('bb-today').className = 'bb-v ' + (dChg >= 0 ? 'up' : 'dn');
+  $('bb-today-pct').textContent = (dPct >= 0 ? '+' : '') + dPct.toFixed(2) + '%';
+  $('bb-total').textContent = (tChg >= 0 ? '+' : '') + tChg.toFixed(2) + '$';
+  $('bb-total').className = 'bb-v ' + (tChg >= 0 ? 'up' : 'dn');
+  $('bb-total-pct').textContent = (tPct >= 0 ? '+' : '') + tPct.toFixed(2) + '%';
+  $('bb-avail').textContent = '$' + Math.abs(avail).toFixed(2);
+  $('bb-avail').className = 'bb-v ' + (avail >= 0 ? 'up' : 'dn');
+  $('bb-bullp').textContent = bPct + '%';
+  $('bb-bearp').textContent = (100 - bPct) + '%';
+  $('bb-bullbar').style.width = bPct + '%';
+  $('bb-bullbar').className = 'bb-bf ' + (bPct >= 50 ? 'up' : 'dn');
+}
+
+// ═══════════════════════════════════════
+// GAME SYSTEM
+// ═══════════════════════════════════════
+function openGameSelector(){document.getElementById('gsOv').classList.add('on');}
+function closeGameSelector(){document.getElementById('gsOv').classList.remove('on');}
+document.getElementById('gsOv').addEventListener('click',e=>{if(e.target===e.currentTarget)closeGameSelector();});
+
+let activeGameInterval=null,activeGameRAF=null;
+function closeGame(){
+  document.getElementById('gwOv').classList.remove('on');
+  document.getElementById('gw-body').innerHTML='';
+  if(activeGameInterval){clearInterval(activeGameInterval);activeGameInterval=null;}
+  if(activeGameRAF){cancelAnimationFrame(activeGameRAF);activeGameRAF=null;}
+}
+
+function launchGame(id){
+  closeGameSelector();
+  const body=document.getElementById('gw-body');
+  body.innerHTML='';
+  document.getElementById('gwOv').classList.add('on');
+  const titles={btc:'₿ Bitcoin Trader',crash:'🚀 Crypto Crash',sniper:'🎯 Stock Sniper',slots:'🎰 Crypto Slots',memory:'🃏 Kripto Memory',pong:'📈 Trade Pong'};
+  document.getElementById('gw-title').textContent=titles[id]||'O\'yin';
+  document.getElementById('gw-score').textContent='';
+  if(id==='btc')gameBTC(body);
+  else if(id==='crash')gameCrash(body);
+  else if(id==='sniper')gameSniper(body);
+  else if(id==='slots')gameSlots(body);
+  else if(id==='memory')gameMemory(body);
+  else if(id==='pong')gamePong(body);
+}
+
+// ─── GAME 1: Bitcoin Trader (Up/Down) ───
+function gameBTC(body){
+  let score=0,streak=0,bal=1000,busy=false,price=30000+Math.random()*20000,history=[price];
+  const CSS=`
+    *{box-sizing:border-box;margin:0;padding:0}
+    .g{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#0a0c14;font-family:'Outfit',sans-serif;padding:20px;}
+    .price{font-family:'JetBrains Mono',monospace;font-size:3.5rem;font-weight:800;color:#f7931a;margin:8px 0;text-shadow:0 0 30px rgba(247,147,26,.4);}
+    .change{font-size:1rem;font-weight:700;margin-bottom:16px;font-family:'JetBrains Mono',monospace;}
+    .up{color:#26a69a;} .dn{color:#ef5350;}
+    canvas{border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:20px;}
+    .btns{display:flex;gap:16px;margin-bottom:20px;}
+    .btn{padding:14px 40px;border-radius:12px;font-size:1.1rem;font-weight:800;border:none;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;}
+    .btn-up{background:linear-gradient(135deg,#26a69a,#1a7a72);color:#0d1117;box-shadow:0 6px 20px rgba(38,166,154,.4);}
+    .btn-dn{background:linear-gradient(135deg,#ef5350,#b02d2a);color:#fff;box-shadow:0 6px 20px rgba(239,83,80,.4);}
+    .btn:hover{transform:translateY(-2px);}
+    .btn:disabled{opacity:.4;transform:none;cursor:not-allowed;}
+    .stats{display:flex;gap:24px;font-size:.85rem;color:#5a6478;}
+    .stat-v{color:#d1d4dc;font-weight:700;font-family:'JetBrains Mono',monospace;}
+    .result{font-size:1.8rem;font-weight:800;min-height:48px;text-align:center;transition:all .3s;}
+    .timer{width:200px;height:4px;background:#2a2e3f;border-radius:2px;overflow:hidden;margin-bottom:12px;}
+    .timer-fill{height:100%;background:var(--bull);border-radius:2px;transition:width .1s linear;}
+  `;
+  body.innerHTML=`<style>${CSS}</style>
+  <div class="g">
+    <div style="font-size:.9rem;color:#5a6478;margin-bottom:4px;font-weight:700">BTC/USD</div>
+    <div class="price" id="btc-price">$${Math.round(price).toLocaleString()}</div>
+    <div class="change" id="btc-change">— —</div>
+    <canvas id="btc-cv" width="500" height="120"></canvas>
+    <div class="result" id="btc-result"></div>
+    <div class="timer"><div class="timer-fill" id="btc-timer" style="width:100%"></div></div>
+    <div class="btns">
+      <button class="btn btn-up" id="btc-up" onclick="btcBet(1)">📈 YUQORI</button>
+      <button class="btn btn-dn" id="btc-dn" onclick="btcBet(-1)">📉 PASTGA</button>
+    </div>
+    <div class="stats">
+      <div>Balans: <span class="stat-v" id="btc-bal">$1,000</span></div>
+      <div>Ball: <span class="stat-v" id="btc-score">0</span></div>
+      <div>Streak: <span class="stat-v" id="btc-streak">0🔥</span></div>
+    </div>
+  </div>`;
+
+  let timerVal=100,timerDir=-1,bet=0,startPrice=0,timerInt=null;
+
+  function drawChart(){
+    const cv=document.getElementById('btc-cv');if(!cv)return;
+    const ctx=cv.getContext('2d');ctx.clearRect(0,0,500,120);
+    const mn=Math.min(...history),xm=Math.max(...history),range=xm-mn||1;
+    ctx.strokeStyle='#f7931a';ctx.lineWidth=2;ctx.shadowColor='rgba(247,147,26,.5)';ctx.shadowBlur=8;
+    ctx.beginPath();
+    history.forEach((p,i)=>{const x=(i/(history.length-1||1))*490+5,y=110-((p-mn)/range)*100;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.stroke();ctx.shadowBlur=0;
+  }
+
+  window.btcBet=(dir)=>{
+    if(busy)return;busy=true;bet=dir;startPrice=price;
+    document.getElementById('btc-up').disabled=true;
+    document.getElementById('btc-dn').disabled=true;
+    document.getElementById('btc-result').textContent='⏳ Kuting...';
+    let t=100;
+    timerInt=setInterval(()=>{
+      t-=2;price+=( Math.random()-.48)*800;
+      if(price<1000)price=1000;
+      history.push(price);if(history.length>60)history.shift();
+      drawChart();
+      const chg=price-startPrice;
+      const el=document.getElementById('btc-price');if(el)el.textContent='$'+Math.round(price).toLocaleString();
+      const cel=document.getElementById('btc-change');if(cel){cel.textContent=(chg>=0?'▲ +':'▼ ')+'$'+Math.abs(Math.round(chg)).toLocaleString();cel.className='change '+(chg>=0?'up':'dn');}
+      const tEl=document.getElementById('btc-timer');if(tEl)tEl.style.width=t+'%';
+      if(t<=0){
+        clearInterval(timerInt);
+        const won=(chg>0&&bet===1)||(chg<0&&bet===-1);
+        const gain=won?100*(1+streak*0.1):-80;
+        bal=Math.max(0,bal+gain);score+=won?10+streak:0;streak=won?streak+1:0;
+        const rEl=document.getElementById('btc-result');
+        if(rEl){rEl.textContent=won?`✅ To'g'ri! +$${Math.round(Math.abs(gain))}`:`❌ Noto'g'ri! -$${Math.round(Math.abs(gain))}`;rEl.className='result '+(won?'up':'dn');}
+        const bEl=document.getElementById('btc-bal');if(bEl)bEl.textContent='$'+Math.round(bal).toLocaleString();
+        const sEl=document.getElementById('btc-score');if(sEl)sEl.textContent=score;
+        const stEl=document.getElementById('btc-streak');if(stEl)stEl.textContent=streak+'🔥';
+        document.getElementById('gw-score').textContent='💰 '+Math.round(bal)+'$';
+        setTimeout(()=>{
+          busy=false;
+          const upEl=document.getElementById('btc-up');const dnEl=document.getElementById('btc-dn');
+          if(upEl)upEl.disabled=false;if(dnEl)dnEl.disabled=false;
+          const rEl2=document.getElementById('btc-result');if(rEl2)rEl2.textContent='';
+          const tEl2=document.getElementById('btc-timer');if(tEl2)tEl2.style.width='100%';
+        },1500);
+      }
+    },50);
+    activeGameInterval=timerInt;
+  };
+
+  // Live price wobble before bet
+  activeGameInterval=setInterval(()=>{
+    if(busy)return;
+    price+=( Math.random()-.5)*300;
+    if(price<1000)price=1000;
+    history.push(price);if(history.length>60)history.shift();
+    drawChart();
+    const el=document.getElementById('btc-price');if(el)el.textContent='$'+Math.round(price).toLocaleString();
+  },300);
+  drawChart();
+}
+
+// ─── GAME 2: Crypto Crash ───
+function gameCrash(body){
+  const CSS=`
+    *{box-sizing:border-box;margin:0;padding:0}
+    .g{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:radial-gradient(ellipse at center bottom,#0d1f3a,#0a0c14);font-family:'Outfit',sans-serif;padding:20px;}
+    canvas{border-radius:16px;background:rgba(255,255,255,.02);border:1px solid #2a2e3f;margin-bottom:20px;}
+    .mult{font-size:5rem;font-weight:800;color:#4fc3f7;text-shadow:0 0 40px rgba(79,195,247,.6);font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:8px;}
+    .mult.crashed{color:#ef5350;text-shadow:0 0 40px rgba(239,83,80,.6);}
+    .status{font-size:1rem;color:#5a6478;margin-bottom:20px;font-weight:600;}
+    .bet-row{display:flex;gap:12px;align-items:center;margin-bottom:16px;}
+    .bet-inp{padding:10px 16px;background:rgba(255,255,255,.05);border:1px solid #363a4d;border-radius:8px;color:#fff;font-family:'JetBrains Mono',monospace;font-size:1rem;width:120px;outline:none;}
+    .bet-inp:focus{border-color:#4fc3f7;}
+    .btn{padding:12px 28px;border-radius:10px;font-size:.9rem;font-weight:800;border:none;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;}
+    .btn-start{background:linear-gradient(135deg,#26a69a,#1a7a72);color:#0d1117;}
+    .btn-cash{background:linear-gradient(135deg,#ffc107,#e65100);color:#0d1117;}
+    .btn:hover{transform:translateY(-2px);}
+    .btn:disabled{opacity:.35;transform:none;cursor:not-allowed;}
+    .stats{display:flex;gap:24px;font-size:.85rem;color:#5a6478;}
+    .sv{color:#d1d4dc;font-weight:700;font-family:'JetBrains Mono',monospace;}
+  `;
+  body.innerHTML=`<style>${CSS}</style>
+  <div class="g">
+    <div class="mult" id="cr-mult">1.00x</div>
+    <div class="status" id="cr-status">Stavka qo'ying va boshlang</div>
+    <canvas id="cr-cv" width="560" height="200"></canvas>
+    <div class="bet-row">
+      <input class="bet-inp" id="cr-inp" type="number" value="100" min="10" max="10000"/>
+      <button class="btn btn-start" id="cr-start" onclick="crStart()">🚀 Boshlash</button>
+      <button class="btn btn-cash" id="cr-cash" onclick="crCash()" disabled>💸 CHIQISH</button>
+    </div>
+    <div class="stats">
+      <div>Balans: <span class="sv" id="cr-bal">$5,000</span></div>
+      <div>Oxirgi: <span class="sv" id="cr-last">—</span></div>
+      <div>Eng yuqori: <span class="sv" id="cr-best">1.00x</span></div>
+    </div>
+  </div>`;
+
+  let bal=5000,running=false,mult=1,bet=0,crashed=false,pts=[],best=1,raf=null;
+
+  window.crStart=()=>{
+    bet=parseFloat(document.getElementById('cr-inp').value)||100;
+    if(bet>bal){document.getElementById('cr-status').textContent='❌ Balans yetarli emas!';return;}
+    bal-=bet;document.getElementById('cr-bal').textContent='$'+Math.round(bal).toLocaleString();
+    running=true;crashed=false;mult=1;pts=[];
+    document.getElementById('cr-start').disabled=true;
+    document.getElementById('cr-cash').disabled=false;
+    document.getElementById('cr-status').textContent='🚀 Uchmoqda... to\'g\'ri vaqtda CHIQING!';
+    document.getElementById('cr-mult').className='mult';
+    // Random crash point: exponential distribution
+    const crashAt=1+(Math.random()<0.3?Math.random()*1.5:Math.random()<0.6?1.5+Math.random()*3:4+Math.random()*10);
+    let t=0;
+    function tick(){
+      if(!running)return;
+      t+=0.016;mult=Math.pow(Math.E,t*0.35);
+      pts.push(mult);
+      document.getElementById('cr-mult').textContent=mult.toFixed(2)+'x';
+      drawCrash();
+      if(mult>=crashAt){doCrash();return;}
+      raf=requestAnimationFrame(tick);
+      activeGameRAF=raf;
+    }
+    raf=requestAnimationFrame(tick);activeGameRAF=raf;
+  };
+
+  function doCrash(){
+    running=false;crashed=true;
+    document.getElementById('cr-mult').className='mult crashed';
+    document.getElementById('cr-status').textContent=`💥 CRASH! ${mult.toFixed(2)}x da portladi!`;
+    document.getElementById('cr-cash').disabled=true;
+    document.getElementById('cr-start').disabled=false;
+    document.getElementById('cr-last').textContent=mult.toFixed(2)+'x';
+    document.getElementById('gw-score').textContent='💰 '+Math.round(bal)+'$';
+    drawCrash(true);
+  }
+
+  window.crCash=()=>{
+    if(!running)return;running=false;
+    cancelAnimationFrame(raf);
+    const won=Math.round(bet*mult);bal+=won;
+    if(mult>best){best=mult;document.getElementById('cr-best').textContent=best.toFixed(2)+'x';}
+    document.getElementById('cr-status').textContent=`✅ ${mult.toFixed(2)}x da chiqdingiz! +$${won}`;
+    document.getElementById('cr-bal').textContent='$'+Math.round(bal).toLocaleString();
+    document.getElementById('cr-cash').disabled=true;
+    document.getElementById('cr-start').disabled=false;
+    document.getElementById('gw-score').textContent='💰 '+Math.round(bal)+'$';
+  };
+
+  function drawCrash(isCrash=false){
+    const cv=document.getElementById('cr-cv');if(!cv)return;
+    const ctx=cv.getContext('2d');ctx.clearRect(0,0,560,200);
+    if(pts.length<2)return;
+    const maxM=Math.max(...pts,2);
+    ctx.strokeStyle=isCrash?'#ef5350':'#4fc3f7';ctx.lineWidth=2.5;
+    ctx.shadowColor=isCrash?'rgba(239,83,80,.5)':'rgba(79,195,247,.5)';ctx.shadowBlur=10;
+    ctx.beginPath();
+    pts.forEach((m,i)=>{const x=(i/(pts.length-1||1))*540+10,y=190-((m-1)/(maxM-1||1))*170;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.stroke();ctx.shadowBlur=0;
+    // Fill
+    ctx.fillStyle=isCrash?'rgba(239,83,80,.08)':'rgba(79,195,247,.08)';
+    ctx.lineTo((pts.length-1)/(pts.length-1||1)*540+10,190);ctx.lineTo(10,190);ctx.closePath();ctx.fill();
+  }
+}
+
+// ─── GAME 3: Stock Sniper ───
+function gameSniper(body){
+  const CSS=`
+    *{box-sizing:border-box;margin:0;padding:0}
+    .g{display:flex;flex-direction:column;height:100%;background:#0a0c14;font-family:'Outfit',sans-serif;}
+    .top{padding:12px 20px;background:rgba(18,21,30,.99);border-bottom:1px solid #2a2e3f;display:flex;align-items:center;gap:16px;}
+    .top-info{font-size:.78rem;color:#5a6478;}
+    .top-val{color:#d1d4dc;font-weight:700;font-family:'JetBrains Mono',monospace;}
+    canvas{flex:1;}
+    .bot{padding:12px 20px;background:rgba(18,21,30,.99);border-top:1px solid #2a2e3f;display:flex;gap:12px;align-items:center;}
+    .sn-btn{padding:10px 24px;border-radius:9px;font-size:.85rem;font-weight:800;border:none;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;}
+    .sn-buy{background:linear-gradient(135deg,#26a69a,#1a7a72);color:#0d1117;}
+    .sn-sell{background:linear-gradient(135deg,#ef5350,#b02d2a);color:#fff;}
+    .sn-btn:disabled{opacity:.35;cursor:not-allowed;}
+    .sn-btn:not(:disabled):hover{transform:translateY(-1px);}
+    .pos-badge{padding:5px 12px;border-radius:7px;font-size:.75rem;font-weight:700;font-family:'JetBrains Mono',monospace;}
+    .pos-long{background:rgba(38,166,154,.15);color:#26a69a;border:1px solid rgba(38,166,154,.3);}
+    .pos-none{background:rgba(255,255,255,.04);color:#5a6478;border:1px solid #363a4d;}
+    .pos-pnl{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:700;}
+  `;
+  body.innerHTML=`<style>${CSS}</style>
+  <div class="g">
+    <div class="top">
+      <div class="top-info">Narx: <span class="top-val" id="sn-price">—</span></div>
+      <div class="top-info">Pozitsiya: <span id="sn-pos-badge" class="pos-badge pos-none">YO'Q</span></div>
+      <div class="top-info">P&L: <span class="top-val pos-pnl" id="sn-pnl" style="color:#5a6478">—</span></div>
+      <div class="top-info" style="margin-left:auto">Balans: <span class="top-val" id="sn-bal">$2,000</span></div>
+    </div>
+    <canvas id="sn-cv"></canvas>
+    <div class="bot">
+      <button class="sn-btn sn-buy" id="sn-buy" onclick="snBuy()">📈 BUY</button>
+      <button class="sn-btn sn-sell" id="sn-sell" onclick="snSell()" disabled>📉 SELL</button>
+      <span style="font-size:.75rem;color:#5a6478;margin-left:8px">Sotib oling va to'g'ri vaqtda soling!</span>
+    </div>
+  </div>`;
+
+  let snBal=2000,snPos=null,snBuyP=0,snData=[],snP=100,trades=0;
+  for(let i=0;i<80;i++){snP+=( Math.random()-.48)*1.5;if(snP<10)snP=10;snData.push(snP);}
+
+  function snDraw(){
+    const cv=document.getElementById('sn-cv');if(!cv)return;
+    cv.width=cv.clientWidth;cv.height=cv.clientHeight;
+    const W=cv.width,H=cv.height;
+    const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#0a0c14';ctx.fillRect(0,0,W,H);
+    const mn=Math.min(...snData)*.95,xm=Math.max(...snData)*1.05;
+    const ty=p=>H-12-((p-mn)/(xm-mn))*(H-24);
+    // Grid
+    ctx.strokeStyle='rgba(255,255,255,.03)';ctx.lineWidth=1;
+    for(let i=0;i<=5;i++){const y=ty(mn+(xm-mn)*i/5);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // Buy line
+    if(snPos&&snBuyP){
+      const by=ty(snBuyP);
+      ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(38,166,154,.5)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(0,by);ctx.lineTo(W,by);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='rgba(38,166,154,.8)';ctx.font='bold 10px JetBrains Mono,monospace';
+      ctx.fillText('BUY @ '+snBuyP.toFixed(2),6,by-4);
+    }
+    // Line chart
+    const cur=snData[snData.length-1];
+    const prevClose=snData.length>1?snData[snData.length-2]:cur;
+    ctx.strokeStyle=cur>=prevClose?'#26a69a':'#ef5350';
+    ctx.lineWidth=2;ctx.shadowColor=cur>=prevClose?'rgba(38,166,154,.4)':'rgba(239,83,80,.4)';ctx.shadowBlur=8;
+    ctx.beginPath();
+    snData.forEach((p,i)=>{const x=(i/(snData.length-1))*W,y=ty(p);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.stroke();ctx.shadowBlur=0;
+    // Current price dot
+    const cx=(snData.length-1)/(snData.length-1)*W,cy=ty(cur);
+    ctx.fillStyle=cur>=prevClose?'#26a69a':'#ef5350';
+    ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fill();
+    // Price label
+    ctx.fillStyle='rgba(18,21,30,.9)';ctx.fillRect(W-70,cy-11,68,20);
+    ctx.fillStyle=cur>=prevClose?'#26a69a':'#ef5350';
+    ctx.font='bold 11px JetBrains Mono,monospace';ctx.textAlign='right';
+    ctx.fillText(cur.toFixed(2),W-4,cy+4);ctx.textAlign='left';
+  }
+
+  window.snBuy=()=>{
+    if(snPos)return;
+    snPos=true;snBuyP=snData[snData.length-1];
+    document.getElementById('sn-buy').disabled=true;
+    document.getElementById('sn-sell').disabled=false;
+    document.getElementById('sn-pos-badge').textContent='LONG';
+    document.getElementById('sn-pos-badge').className='pos-badge pos-long';
+  };
+
+  window.snSell=()=>{
+    if(!snPos)return;
+    const sellP=snData[snData.length-1];
+    const pnl=(sellP-snBuyP)*10;
+    snBal+=pnl;trades++;
+    const pnlEl=document.getElementById('sn-pnl');
+    if(pnlEl){pnlEl.textContent=(pnl>=0?'+':'')+pnl.toFixed(2)+'$';pnlEl.style.color=pnl>=0?'#26a69a':'#ef5350';}
+    document.getElementById('sn-bal').textContent='$'+Math.round(snBal).toLocaleString();
+    document.getElementById('gw-score').textContent='💰 '+Math.round(snBal)+'$';
+    snPos=false;snBuyP=0;
+    document.getElementById('sn-buy').disabled=false;
+    document.getElementById('sn-sell').disabled=true;
+    document.getElementById('sn-pos-badge').textContent='YO\'Q';
+    document.getElementById('sn-pos-badge').className='pos-badge pos-none';
+  };
+
+  activeGameInterval=setInterval(()=>{
+    snP+=(Math.random()-.48)*1.2+(Math.random()<0.1?( Math.random()-.5)*5:0);
+    if(snP<5)snP=5;
+    snData.push(snP);if(snData.length>120)snData.shift();
+    const cur=snData[snData.length-1];
+    document.getElementById('sn-price').textContent='$'+cur.toFixed(2);
+    if(snPos){
+      const pnl=(cur-snBuyP)*10;
+      const pnlEl=document.getElementById('sn-pnl');
+      if(pnlEl){pnlEl.textContent=(pnl>=0?'+':'')+pnl.toFixed(2)+'$';pnlEl.style.color=pnl>=0?'#26a69a':'#ef5350';}
+    }
+    snDraw();
+  },200);
+  setTimeout(snDraw,100);
+}
+
+// ─── GAME 4: Crypto Slots ───
+function gameSlots(body){
+  const syms=['₿','Ξ','Ð','◎','⬡','🌙','💎','🔥','⚡'];
+  const labels=['BTC','ETH','DOGE','SOL','HEX','LUNA','GEM','FIRE','BOLT'];
+  const vals=[500,200,100,150,80,120,300,90,70];
+  const CSS=`
+    *{box-sizing:border-box;margin:0;padding:0}
+    .g{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:radial-gradient(ellipse at top,#1a0a2e,#0a0c14);font-family:'Outfit',sans-serif;padding:20px;gap:20px;}
+    .machine{background:linear-gradient(145deg,#1a1e2e,#0f1220);border:2px solid rgba(255,215,0,.2);border-radius:20px;padding:28px 32px;box-shadow:0 0 60px rgba(255,215,0,.05),inset 0 0 40px rgba(0,0,0,.5);}
+    .reels{display:flex;gap:12px;margin-bottom:20px;}
+    .reel{width:90px;height:110px;background:#0a0c14;border-radius:12px;border:2px solid rgba(255,215,0,.15);display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden;position:relative;box-shadow:inset 0 0 20px rgba(0,0,0,.5);}
+    .reel.spinning{animation:reelSpin .1s linear infinite;}
+    @keyframes reelSpin{0%{filter:blur(3px)}100%{filter:blur(3px)}}
+    .reel.win{border-color:gold;box-shadow:0 0 20px rgba(255,215,0,.5),inset 0 0 20px rgba(255,215,0,.1);animation:winPulse .4s ease infinite alternate;}
+    @keyframes winPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+    .bet-row{display:flex;gap:10px;align-items:center;justify-content:center;}
+    .bet-opt{padding:6px 14px;border-radius:7px;font-size:.78rem;font-weight:700;border:1px solid #363a4d;background:none;color:#5a6478;cursor:pointer;font-family:'Outfit',sans-serif;transition:.15s;}
+    .bet-opt.on{background:rgba(255,215,0,.15);color:gold;border-color:rgba(255,215,0,.4);}
+    .spin-btn{padding:14px 48px;border-radius:12px;font-size:1.1rem;font-weight:800;border:none;cursor:pointer;background:linear-gradient(135deg,#ffd700,#ff8f00);color:#0d1117;font-family:'Outfit',sans-serif;box-shadow:0 6px 20px rgba(255,215,0,.3);transition:all .2s;}
+    .spin-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,215,0,.45);}
+    .spin-btn:disabled{opacity:.4;transform:none;cursor:not-allowed;}
+    .result{font-size:1.5rem;font-weight:800;text-align:center;min-height:36px;}
+    .stats{display:flex;gap:20px;font-size:.82rem;color:#5a6478;}
+    .sv{color:#d1d4dc;font-weight:700;font-family:'JetBrains Mono',monospace;}
+    .pay-table{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+    .pay-row{background:rgba(255,255,255,.03);border-radius:7px;padding:5px 8px;font-size:.65rem;color:#5a6478;text-align:center;}
+    .pay-sym{font-size:1.1rem;}
+  `;
+  body.innerHTML=`<style>${CSS}</style>
+  <div class="g">
+    <div style="font-size:1.4rem;font-weight:800;color:gold;text-shadow:0 0 20px rgba(255,215,0,.5)">🎰 CRYPTO SLOTS</div>
+    <div class="machine">
+      <div class="reels">
+        <div class="reel" id="reel0">₿</div>
+        <div class="reel" id="reel1">Ξ</div>
+        <div class="reel" id="reel2">Ð</div>
+      </div>
+      <div class="bet-row" style="margin-bottom:14px">
+        <span style="font-size:.78rem;color:#5a6478">Stavka:</span>
+        ${[50,100,250,500].map(v=>`<button class="bet-opt${v===100?' on':''}" onclick="slotBet(${v},this)">$${v}</button>`).join('')}
+      </div>
+      <div style="text-align:center;margin-bottom:14px">
+        <button class="spin-btn" id="slot-spin" onclick="doSpin()">🎰 AYLANDIR!</button>
+      </div>
+      <div class="result" id="slot-result"></div>
+    </div>
+    <div class="stats">
+      <div>Balans: <span class="sv" id="slot-bal">$3,000</span></div>
+      <div>Spins: <span class="sv" id="slot-spins">0</span></div>
+      <div>Eng ko'p: <span class="sv" id="slot-best">$0</span></div>
+    </div>
+  </div>`;
+
+  let slBal=3000,slBet=100,spins=0,best=0;
+  window.slotBet=(v,btn)=>{slBet=v;document.querySelectorAll('.bet-opt').forEach(b=>b.classList.remove('on'));btn.classList.add('on');};
+
+  window.doSpin=()=>{
+    if(slBet>slBal){document.getElementById('slot-result').innerHTML='<span style="color:#ef5350">❌ Balans yetarli emas!</span>';return;}
+    slBal-=slBet;spins++;
+    document.getElementById('slot-bal').textContent='$'+Math.round(slBal).toLocaleString();
+    document.getElementById('slot-spins').textContent=spins;
+    document.getElementById('slot-spin').disabled=true;
+    document.getElementById('slot-result').textContent='';
+    [0,1,2].forEach(i=>document.getElementById('reel'+i).classList.add('spinning'));
+    const results=[Math.floor(Math.random()*syms.length),Math.floor(Math.random()*syms.length),Math.floor(Math.random()*syms.length)];
+    // Jackpot boost: 8% chance all same
+    if(Math.random()<0.08){results[1]=results[0];results[2]=results[0];}
+    // Pair boost: 25% chance first two same
+    else if(Math.random()<0.25){results[1]=results[0];}
+
+    const delays=[600,900,1200];
+    results.forEach((r,i)=>{
+      setTimeout(()=>{
+        const el=document.getElementById('reel'+i);
+        if(!el)return;
+        el.textContent=syms[r];el.classList.remove('spinning');
+        if(i===2){
+          setTimeout(()=>checkSlots(results),100);
+        }
+      },delays[i]);
+    });
+  };
+
+  function checkSlots(r){
+    let win=0,msg='';
+    const allSame=r[0]===r[1]&&r[1]===r[2];
+    const twoPair=r[0]===r[1]||r[1]===r[2]||r[0]===r[2];
+    if(allSame){
+      win=slBet*vals[r[0]]/50;msg=`🎊 JACKPOT! ${syms[r[0]]}${syms[r[0]]}${syms[r[0]]} = +$${Math.round(win)}!`;
+      [0,1,2].forEach(i=>document.getElementById('reel'+i)?.classList.add('win'));
+    } else if(twoPair){
+      win=slBet*1.5;msg=`✨ JUFT! +$${Math.round(win)}`;
+      const pair=r[0]===r[1]?[0,1]:r[1]===r[2]?[1,2]:[0,2];
+      pair.forEach(i=>document.getElementById('reel'+i)?.classList.add('win'));
+    } else {
+      msg='😔 Omad kelmadi...';
+    }
+    slBal+=win;
+    if(win>best){best=win;document.getElementById('slot-best').textContent='$'+Math.round(best);}
+    document.getElementById('slot-bal').textContent='$'+Math.round(slBal).toLocaleString();
+    document.getElementById('slot-result').innerHTML=`<span style="color:${win>0?'gold':'#5a6478'}">${msg}</span>`;
+    document.getElementById('gw-score').textContent='💰 '+Math.round(slBal)+'$';
+    setTimeout(()=>{
+      [0,1,2].forEach(i=>document.getElementById('reel'+i)?.classList.remove('win'));
+      document.getElementById('slot-spin').disabled=false;
+    },1500);
+  }
+}
+
+// ─── GAME 5: Kripto Memory ───
+function gameMemory(body){
+  const items=['₿','Ξ','Ð','◎','🌙','💎','⚡','🔥'];
+  const allCards=[...items,...items].sort(()=>Math.random()-.5);
+  const CSS=`
+    *{box-sizing:border-box;margin:0;padding:0}
+    .g{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#0a0c14;font-family:'Outfit',sans-serif;padding:20px;gap:16px;}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;}
+    .card{width:90px;height:90px;border-radius:12px;border:1px solid #363a4d;background:#1a1e2e;cursor:pointer;font-size:2.2rem;display:flex;align-items:center;justify-content:center;transition:all .25s;position:relative;transform-style:preserve-3d;}
+    .card.flip{background:#252a3a;border-color:rgba(38,166,154,.4);}
+    .card.matched{background:rgba(38,166,154,.1);border-color:rgba(38,166,154,.6);box-shadow:0 0 16px rgba(38,166,154,.3);cursor:default;}
+    .card:hover:not(.matched):not(.flip){border-color:#4a4f60;}
+    .card-back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#5a6478;}
+    .stats{display:flex;gap:20px;font-size:.85rem;color:#5a6478;}
+    .sv{color:#d1d4dc;font-weight:700;font-family:'JetBrains Mono',monospace;}
+    .win-msg{font-size:1.6rem;font-weight:800;color:#26a69a;text-align:center;animation:popIn .5s cubic-bezier(.22,1,.36,1);}
+    @keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+  `;
+  body.innerHTML=`<style>${CSS}</style>
+  <div class="g">
+    <div style="font-size:1rem;font-weight:700;color:#5a6478">Kripto juftliklarini toping! 🃏</div>
+    <div class="grid" id="mem-grid"></div>
+    <div class="stats">
+      <div>Urinishlar: <span class="sv" id="mem-moves">0</span></div>
+      <div>Topilgan: <span class="sv" id="mem-found">0/8</span></div>
+      <div>Vaqt: <span class="sv" id="mem-time">00:00</span></div>
+    </div>
+    <div id="mem-win"></div>
+    <button style="padding:8px 20px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid #363a4d;color:#d1d4dc;font-family:'Outfit',sans-serif;font-size:.8rem;cursor:pointer;" onclick="gameMemory(document.getElementById('gw-body'))">🔄 Yangi o'yin</button>
+  </div>`;
+
+  let flipped=[],matched=0,moves=0,lock=false,startTime=Date.now();
+  const grid=document.getElementById('mem-grid');
+  allCards.forEach((sym,i)=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.dataset.sym=sym;card.dataset.idx=i;
+    card.innerHTML=`<div class="card-back">?</div>`;
+    card.addEventListener('click',()=>{
+      if(lock||card.classList.contains('matched')||card.classList.contains('flip'))return;
+      card.classList.add('flip');card.innerHTML=sym;
+      flipped.push(card);
+      if(flipped.length===2){
+        moves++;document.getElementById('mem-moves').textContent=moves;
+        lock=true;
+        if(flipped[0].dataset.sym===flipped[1].dataset.sym){
+          flipped.forEach(c=>c.classList.add('matched'));
+          matched++;document.getElementById('mem-found').textContent=matched+'/8';
+          flipped=[];lock=false;
+          if(matched===8){
+            const t=Math.round((Date.now()-startTime)/1000);
+            document.getElementById('mem-win').innerHTML=`<div class="win-msg">🎉 BARAKALLO! ${moves} urinishda, ${t}s da bajardingiz!</div>`;
+            document.getElementById('gw-score').textContent='⏱️ '+t+'s | '+moves+' urinish';
+          }
+        } else {
+          setTimeout(()=>{
+            flipped.forEach(c=>{c.classList.remove('flip');c.innerHTML='<div class="card-back">?</div>';});
+            flipped=[];lock=false;
+          },800);
+        }
+      }
+    });
+    grid.appendChild(card);
+  });
+
+  activeGameInterval=setInterval(()=>{
+    const el=document.getElementById('mem-time');if(!el)return;
+    const s=Math.round((Date.now()-startTime)/1000);
+    el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  },1000);
+}
+
+// ─── GAME 6: Trade Pong ───
+function gamePong(body){
+  const CSS=`
+    *{box-sizing:border-box;margin:0;padding:0}
+    .g{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#0a0c14;font-family:'Outfit',sans-serif;gap:12px;}
+    canvas{border-radius:12px;border:1px solid #363a4d;display:block;}
+    .info{font-size:.8rem;color:#5a6478;}
+    .info span{color:#d1d4dc;font-weight:700;font-family:'JetBrains Mono',monospace;}
+  `;
+  body.innerHTML=`<style>${CSS}</style>
+  <div class="g">
+    <div class="info">Ball: <span id="pg-score">0</span> | Daraja: <span id="pg-level">1</span> | Mouse yoki ↑↓ bilan boshqaring</div>
+    <canvas id="pg-cv" width="700" height="420"></canvas>
+    <div class="info" id="pg-msg">🏓 O'yinga tayyor! Harakatlaning</div>
+  </div>`;
+
+  const cv=document.getElementById('pg-cv');
+  const ctx=cv.getContext('2d');
+  let score=0,level=1,lives=3;
+  const W=700,H=420;
+  // Player paddle
+  const pad={x:20,y:H/2-40,w:10,h:80,vy:0};
+  // AI paddle
+  const ai={x:W-30,y:H/2-40,w:10,h:80};
+  // Ball
+  const ball={x:W/2,y:H/2,r:8,vx:-4,vy:3};
+  let keys={};let running=true;
+
+  const upKey=e=>{if(e.key==='ArrowUp')keys.up=true;if(e.key==='ArrowDown')keys.dn=true;e.preventDefault();};
+  const dnKey=e=>{delete keys[e.key==='ArrowUp'?'up':'dn'];};
+  document.addEventListener('keydown',upKey);document.addEventListener('keyup',dnKey);
+
+  // Mouse/touch control
+  cv.addEventListener('mousemove',e=>{
+    const r=cv.getBoundingClientRect();
+    pad.y=e.clientY-r.top-pad.h/2;
+  });
+  cv.addEventListener('touchmove',e=>{
+    e.preventDefault();
+    const r=cv.getBoundingClientRect();
+    pad.y=e.touches[0].clientY-r.top-pad.h/2;
+  },{passive:false});
+
+  function update(){
+    if(!running)return;
+    // Keyboard
+    if(keys.up)pad.y-=6;
+    if(keys.dn)pad.y+=6;
+    pad.y=Math.max(0,Math.min(H-pad.h,pad.y));
+    // AI tracking
+    const aiCenter=ai.y+ai.h/2;
+    const speed=2.5+level*0.3;
+    if(aiCenter<ball.y-5)ai.y+=speed;
+    else if(aiCenter>ball.y+5)ai.y-=speed;
+    ai.y=Math.max(0,Math.min(H-ai.h,ai.y));
+    // Ball move
+    ball.x+=ball.vx;ball.y+=ball.vy;
+    // Top/bottom bounce
+    if(ball.y-ball.r<0){ball.y=ball.r;ball.vy*=-1;}
+    if(ball.y+ball.r>H){ball.y=H-ball.r;ball.vy*=-1;}
+    // Player paddle collision
+    if(ball.x-ball.r<pad.x+pad.w&&ball.x-ball.r>pad.x&&ball.y>pad.y&&ball.y<pad.y+pad.h){
+      ball.vx=Math.abs(ball.vx)*(1+score*0.01);
+      ball.vy+=(ball.y-(pad.y+pad.h/2))*0.08;
+      ball.vx=Math.min(ball.vx,14);
+      score++;level=Math.floor(score/10)+1;
+      document.getElementById('pg-score').textContent=score;
+      document.getElementById('pg-level').textContent=level;
+      document.getElementById('gw-score').textContent='🏓 '+score+' ball';
+    }
+    // AI paddle collision
+    if(ball.x+ball.r>ai.x&&ball.x+ball.r<ai.x+ai.w&&ball.y>ai.y&&ball.y<ai.y+ai.h){
+      ball.vx=-Math.abs(ball.vx);
+      ball.vy+=(ball.y-(ai.y+ai.h/2))*0.06;
+    }
+    // Score/reset
+    if(ball.x<0){
+      document.getElementById('pg-msg').textContent='😅 AI !'+'... davom eting';
+      resetBall(1);
+    }
+    if(ball.x>W){
+      document.getElementById('pg-msg').textContent='✅ AI ni yengdingiz! +1';
+      resetBall(-1);
+    }
+  }
+
+  function resetBall(dir){
+    ball.x=W/2;ball.y=H/2;
+    ball.vx=(3+level*0.5)*dir;
+    ball.vy=(Math.random()-.5)*4;
+  }
+
+  function render(){
+    ctx.fillStyle='#0a0c14';ctx.fillRect(0,0,W,H);
+    // Center line
+    ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+    // Paddles
+    ctx.fillStyle='#26a69a';ctx.shadowColor='rgba(38,166,154,.5)';ctx.shadowBlur=12;
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(pad.x,pad.y,pad.w,pad.h,4);else ctx.rect(pad.x,pad.y,pad.w,pad.h);ctx.fill();
+    ctx.fillStyle='#ef5350';ctx.shadowColor='rgba(239,83,80,.5)';
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(ai.x,ai.y,ai.w,ai.h,4);else ctx.rect(ai.x,ai.y,ai.w,ai.h);ctx.fill();
+    ctx.shadowBlur=0;
+    // Ball
+    ctx.fillStyle='#ffc107';ctx.shadowColor='rgba(255,193,7,.7)';ctx.shadowBlur=18;
+    ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    // Labels
+    ctx.fillStyle='rgba(255,255,255,.15)';ctx.font='bold 11px Outfit,sans-serif';ctx.textAlign='center';
+    ctx.fillText('SIZ',40,20);ctx.fillText('AI',W-40,20);ctx.textAlign='left';
+  }
+
+  function gameLoop(){
+    update();render();
+    activeGameRAF=requestAnimationFrame(gameLoop);
+  }
+  activeGameRAF=requestAnimationFrame(gameLoop);
+
+  // Cleanup keyboard on game close (monkey-patch closeGame)
+  const origClose=window.closeGame;
+  window.closeGame=()=>{
+    running=false;
+    document.removeEventListener('keydown',upKey);
+    document.removeEventListener('keyup',dnKey);
+    origClose();
+  };
+}
+
+
+function resize() {
+  const W = ca.clientWidth, H = ca.clientHeight;
+  mc.width = oc.width = dc.width = W;
+  mc.height = oc.height = dc.height = H;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function loop() {
+  requestAnimationFrame(loop);
+  liveTick();
+  updateBottomBar();
+  draw();
+}
+loop();
+</script>
+</body>
+</html>
